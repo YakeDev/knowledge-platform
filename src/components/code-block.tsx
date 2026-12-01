@@ -1,4 +1,5 @@
 "use client";
+import { Copy, Check, CircleAlert } from "lucide-react";
 import { useRef, useState, useEffect, type ComponentPropsWithoutRef } from "react";
 export function CodeBlock({children,...props}:ComponentPropsWithoutRef<"pre">) {
   const ref = useRef<HTMLPreElement>(null);
@@ -20,5 +21,5 @@ export function CodeBlock({children,...props}:ComponentPropsWithoutRef<"pre">) {
     if(timer.current) clearTimeout(timer.current);
     timer.current=setTimeout(()=>setStatus("Copier"),2500);
   }
-  return <div className="code-block"><div className="code-toolbar"><span>{language}</span><button type="button" onClick={copy} aria-label="Copier le bloc de code">{status}</button><span className="sr-only" role="status">{status==="Copier"?"":status}</span></div><pre {...props} ref={ref}>{children}</pre></div>;
+  return <div className="code-block"><div className="code-toolbar"><span>{language}</span><button type="button" onClick={copy} aria-label="Copier le bloc de code">{status==="Copié !" ? <Check size={14} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/> : status==="Copier" ? <Copy size={14} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/> : <CircleAlert size={14} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/>} {status}</button><span className="sr-only" role="status">{status==="Copier"?"":status}</span></div><pre {...props} ref={ref}>{children}</pre></div>;
 }

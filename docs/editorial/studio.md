@@ -14,3 +14,11 @@ Le Studio utilise le flux OAuth d'une GitHub App privée, pas un jeton personnel
 Création, modification, prévisualisation Markdown (images désactivées), proposition de publication et archivage des articles via PR. Les champs de recherche existants sont conservés, mais leur édition structurée et celle des concepts, ressources, parcours, médias ne sont pas encore implémentées. Aucun merge automatique. Les modifications non soumises restent en mémoire du navigateur et sont perdues au rechargement. Pas de stockage de brouillons privés dans le repo public.
 
 Références officielles : https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app et https://docs.github.com/en/rest/repos/contents. Une revue de sécurité et un test d'intégration OAuth effectif sont requis avant activation.
+
+## Interface
+
+Les articles disposent d'un menu contextuel accessible au clavier (modifier, prévisualiser, préparer l'archivage). Le changement d'article ne demande une confirmation intégrée que si des modifications locales non soumises existent. Aucun dialogue JavaScript bloquant (alert/confirm) n'est utilisé dans cet éditeur.
+
+### Iconographie
+
+Lucide React est la bibliothèque d’icônes de référence : imports nommés, traits cohérents (1,8), couleur héritée, tailles de 14 à 22 px. Les icônes décoratives sont masquées aux technologies d’assistance ; les contrôles sans texte disposent d’un nom accessible. Les schémas et le logo restent des SVG spécifiques au produit.

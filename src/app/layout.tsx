@@ -1,3 +1,4 @@
+import { ArrowUpRight, Rss, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import "@fontsource-variable/geist";
@@ -23,6 +24,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       <ThemeToggle/>
     </div></header>
     <main id="main" className="shell">{children}</main>
-    <footer className="shell footer"><div><Link className="brand" href="/">YAKEDEV<span>.</span></Link><p>Understand. Build. Explore. Research.</p></div><div className="footer-links"><Link href="/about">À propos</Link><Link href="/studio">Studio</Link><a href="https://github.com/YakeDev/knowledge-platform" rel="noopener noreferrer">GitHub ↗</a>{base && <a href="/rss.xml">RSS ↗</a>}</div></footer>
+    <footer className="shell footer"><div><Link className="brand" href="/">YAKEDEV<span>.</span></Link><p>Understand. Build. Explore. Research.</p></div><div className="footer-links"><Link href="/about">À propos</Link><Link href="/studio"><Settings size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/> Studio</Link><a href="https://github.com/YakeDev/knowledge-platform" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/></a>{base && <a href="/rss.xml"><Rss size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/> RSS</a>}</div></footer>
   </body></html>;
 }

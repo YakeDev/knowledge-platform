@@ -15,11 +15,12 @@ concepts:
   - algorithms
   - binary-search
   - data-structures
-status: draft
+status: published
 aiAssisted: true
 sources:
   - 'https://xlinux.nist.gov/dads/HTML/binarySearch.html'
   - 'https://www.cs.cornell.edu/courses/cs2110/2025fa/lectures/lec05/'
+license: CC-BY-NC-SA-4.0
 ---
 Imaginez un dictionnaire de mille pages dont vous devez retrouver un mot. Vous pourriez commencer à la première page, puis tourner les pages une à une. Mais vous ne le feriez probablement pas. L'ordre alphabétique vous donne une information plus précieuse que la liste elle-même : il vous permet de déterminer dans quelle direction chercher.
 

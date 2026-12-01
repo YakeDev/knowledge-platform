@@ -1,3 +1,4 @@
+import {readBoundedJson,PayloadTooLarge} from "@/lib/request-body";
 import {randomBytes} from "node:crypto";
 import {studioSession,sameOrigin} from "@/lib/studio-auth";
 import {github,GithubError,filePath,decodeFile,type GitFile} from "@/lib/studio-github";
@@ -21,7 +22,7 @@ export async function POST(request:Request){
  const s=await studioSession();if(!s)return reply({error:"Session requise."},401);
  if(!sameOrigin(request,s.config.origin)||!request.headers.get("content-type")?.startsWith("application/json"))return reply({error:"Origine invalide."},403);
  let input:{slug?:unknown;sha?:unknown;fields?:unknown};
- try{const raw=await request.text();if(raw.length>150000)return reply({error:"Document trop volumineux."},413);input=JSON.parse(raw);}catch{return reply({error:"Requête invalide."},400);}
+ try{input=await readBoundedJson(request,600000) as typeof input;}catch(e){return reply({error:e instanceof PayloadTooLarge?"Document trop volumineux.":"Requête invalide."},e instanceof PayloadTooLarge?413:400);}
  if(!input||typeof input.slug!=="string"||!validSlug(input.slug)||(input.sha!==null&&(typeof input.sha!=="string"||!/^[a-f0-9]{40}$/.test(input.sha))))return reply({error:"Identifiant ou révision invalide."},400);
  const slug=input.slug;
  let branch:string|undefined;

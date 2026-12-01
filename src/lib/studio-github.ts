@@ -2,7 +2,7 @@ const base="https://api.github.com/repos/YakeDev/knowledge-platform";
 export const repository="YakeDev/knowledge-platform";
 export class GithubError extends Error{constructor(public status:number){super("GitHub HTTP "+status);}}
 export async function github<T>(token:string,path:string,method="GET",body?:unknown):Promise<T>{
- const response=await fetch(base+path,{method,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",redirect:"error"});
+ const response=await fetch(base+path,{method,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw new GithubError(response.status);
  return await response.json() as T;
 }

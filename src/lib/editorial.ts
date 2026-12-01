@@ -1,10 +1,11 @@
 import matter from "gray-matter";
+import {readFrontmatter} from "./frontmatter";
 import {parseArticle} from "./content";
 
 export const editorialStatuses=["draft","published","archived"] as const;
 export type EditorialStatus=typeof editorialStatuses[number];
 export function inspectEditorial(slug:string,source:string){
- const {data,content}=matter(source);
+ const {data,content}=readFrontmatter(source);
  if(!editorialStatuses.includes(data.status)) throw new Error(slug+": invalid editorial status");
  // Reuse production metadata validation without exposing drafts to the site.
  const article=parseArticle(slug,matter.stringify(content,{...data,status:"published"}));

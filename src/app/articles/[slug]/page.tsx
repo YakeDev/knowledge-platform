@@ -8,6 +8,8 @@ import rehypeHighlight from "rehype-highlight";
 import { getArticle, getArticles, getHeadings } from "@/lib/content";
 import { dateLabel } from "@/lib/site";
 import { topics } from "@/lib/topics";
+import { libraryHref } from "@/lib/search";
+import { CodeBlock } from "@/components/code-block";
 type Props = { params: Promise<{slug: string}> };
 export const dynamicParams = false;
 export function generateStaticParams() { return getArticles().map(a=>({slug:a.slug})); }
@@ -22,10 +24,10 @@ export default async function ArticlePage({params}:Props) {
   const headings=getHeadings(a.body);
   const related=getArticles().filter(b=>b.slug!==a.slug && b.topic===a.topic).slice(0,3);
   return <section className="page-section"><Link className="text-link" href="/library">← Bibliothèque</Link><div className="article-layout"><article>
-    <header className="article-header"><div className="eyebrow">{topic?.name} / {a.level}</div><h1>{a.title}</h1><p className="page-intro">{a.description}</p><div className="eyebrow"><time dateTime={a.date}>{dateLabel(a.date)}</time> · {a.minutes} min de lecture</div></header>
+    <header className="article-header"><div className="eyebrow"><Link href={libraryHref({topic:a.topic})}>{topic?.name}</Link> / <Link href={libraryHref({level:a.level})}>{a.level}</Link></div><h1>{a.title}</h1><p className="page-intro">{a.description}</p><div className="eyebrow"><time dateTime={a.date}>{dateLabel(a.date)}</time> · {a.minutes} min de lecture</div></header>
     {headings.length>0 && <details className="mobile-toc"><summary>Sommaire</summary>{headings.map(h=><a key={h.id} href={"#"+h.id}>{h.text}</a>)}</details>}
-    <div className="prose"><Markdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug,rehypeHighlight]}>{a.body}</Markdown></div>
-    <div className="tag-list">{a.tags.map(t=><span key={t}>{t}</span>)}</div>
+    <div className="prose"><Markdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSlug,{prefix:"section-"}],rehypeHighlight]} components={{pre:({node,...props})=><CodeBlock {...props}/>}}>{a.body}</Markdown></div>
+    <div className="tag-list">{a.tags.map(t=><Link key={t} href={libraryHref({tag:t})}>{t}</Link>)}</div>
     {related.length>0 && <section className="related"><h2>À lire également</h2>{related.map(b=><Link key={b.slug} href={"/articles/"+b.slug}>{b.title} →</Link>)}</section>}
     </article>{headings.length>0 && <aside className="toc"><nav aria-label="Sommaire"><div className="eyebrow">DANS CET ARTICLE</div>{headings.map(h=><a key={h.id} className={h.depth===3?"toc-sub":""} href={"#"+h.id}>{h.text}</a>)}</nav></aside>}</div></section>;
 }

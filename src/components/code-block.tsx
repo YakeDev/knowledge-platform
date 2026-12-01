@@ -1,0 +1,24 @@
+"use client";
+import { useRef, useState, useEffect, type ComponentPropsWithoutRef } from "react";
+export function CodeBlock({children,...props}:ComponentPropsWithoutRef<"pre">) {
+  const ref = useRef<HTMLPreElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [status,setStatus] = useState("Copier");
+  const [language,setLanguage] = useState("CODE");
+  useEffect(()=>{
+    const code = ref.current?.querySelector("code");
+    const lang = [...(code?.classList ?? [])].find(c=>c.startsWith("language-"));
+    if(lang) setLanguage(lang.slice(9).toUpperCase());
+    return ()=>{if(timer.current) clearTimeout(timer.current);};
+  },[]);
+  async function copy() {
+    try {
+      if (!ref.current) return;
+      await navigator.clipboard.writeText(ref.current.textContent ?? "");
+      setStatus("Copié !");
+    } catch {setStatus("Échec — sélectionnez le code");}
+    if(timer.current) clearTimeout(timer.current);
+    timer.current=setTimeout(()=>setStatus("Copier"),2500);
+  }
+  return <div className="code-block"><div className="code-toolbar"><span>{language}</span><button type="button" onClick={copy} aria-label="Copier le bloc de code">{status}</button><span className="sr-only" role="status">{status==="Copier"?"":status}</span></div><pre {...props} ref={ref}>{children}</pre></div>;
+}

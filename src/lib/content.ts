@@ -35,7 +35,7 @@ export function getHeadings(body: string) {
   return unified().use(remarkParse).use(remarkGfm).parse(body).children.flatMap(n => {
     if (n.type !== "heading") return [];
     const text = toString(n);
-    const id = slugger.slug(text);
+    const id = "section-" + slugger.slug(text);
     return n.depth === 2 || n.depth === 3 ? [{ id, text, depth: n.depth }] : [];
   });
 }

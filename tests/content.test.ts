@@ -6,4 +6,4 @@ test("published content is parsed",()=>{const a=parseArticle("test-article",fixt
 test("drafts and archives are excluded",()=>{assert.equal(parseArticle("test",fixture("draft")),null);assert.equal(parseArticle("test",fixture("archived")),null);});
 test("invalid paths and dates are rejected",()=>{assert.throws(()=>parseArticle("../secret",fixture()));assert.throws(()=>parseArticle("test",fixture("published","2026-02-30")));});
 test("status must be explicit",()=>assert.throws(()=>parseArticle("test",fixture("unknown"))));
-test("duplicate headings get unique anchors",()=>assert.deepEqual(getHeadings("## Test\n\n### Test").map(h=>h.id),["test","test-1"]));
+test("duplicate headings get unique anchors",()=>assert.deepEqual(getHeadings("## Test\n\n### Test").map(h=>h.id),["section-test","section-test-1"]));

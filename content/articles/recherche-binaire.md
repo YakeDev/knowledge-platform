@@ -1,16 +1,25 @@
 ---
-title: "La recherche binaire : l'art d'éliminer ce qui ne peut pas être la réponse"
-description: "Pourquoi l'ordre des données change le coût d'une recherche, comment fonctionne la dichotomie et comment reconnaître les problèmes qui s'y prêtent."
-date: "2026-12-01"
+title: 'La recherche binaire : l''art d''éliminer ce qui ne peut pas être la réponse'
+description: >-
+  Pourquoi l'ordre des données change le coût d'une recherche, comment
+  fonctionne la dichotomie et comment reconnaître les problèmes qui s'y prêtent.
+date: '2026-12-01'
 topic: computer-science
 level: Fondamental
-tags: [algorithmique, recherche binaire, complexité, CSharp]
-concepts: [algorithms, binary-search, data-structures]
+tags:
+  - algorithmique
+  - recherche binaire
+  - complexité
+  - CSharp
+concepts:
+  - algorithms
+  - binary-search
+  - data-structures
 status: draft
 aiAssisted: true
 sources:
-  - "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
-  - "https://www.cs.cornell.edu/courses/cs2110/2025fa/lectures/lec05/"
+  - 'https://xlinux.nist.gov/dads/HTML/binarySearch.html'
+  - 'https://www.cs.cornell.edu/courses/cs2110/2025fa/lectures/lec05/'
 ---
 Imaginez un dictionnaire de mille pages dont vous devez retrouver un mot. Vous pourriez commencer à la première page, puis tourner les pages une à une. Mais vous ne le feriez probablement pas. L'ordre alphabétique vous donne une information plus précieuse que la liste elle-même : il vous permet de déterminer dans quelle direction chercher.
 

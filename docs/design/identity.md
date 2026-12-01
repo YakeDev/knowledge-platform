@@ -52,3 +52,6 @@ Mode sombre initial, choix clair/sombre accessible et préférence persistante. 
 ## Validation
 
 La palette, la typographie, le positionnement et la direction générale constituent le socle approuvé. Les maquettes, le thème clair, le logo final et les composants doivent encore faire l'objet de vérifications visuelles et d'accessibilité.
+
+### Navigation responsive
+À partir de 1024 px : navigation horizontale. En dessous : en-tête compact, bouton hamburger Lucide (44 × 44 px) et liste verticale de liens. Le menu se replie après sélection et sur Échap ; aucun dialogue bloquant. L'état et la page active sont exposés aux technologies d'assistance.

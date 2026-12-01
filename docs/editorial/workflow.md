@@ -51,3 +51,7 @@ GitHub reste l'administration authentifiée disponible : édition, prévisualisa
 ## Research Lab
 
 Pour un travail de recherche ou d'expérimentation, utiliser la fiche optionnelle research décrite dans [Research Lab](../research-lab.md). Les états scientifiques ne remplacent pas les statuts éditoriaux. Les résultats doivent être étayés, attribués et expurgés des informations non publiques.
+
+## Editorial Studio
+
+Le nouvel éditeur intégré reste désactivé jusqu'à configuration d'une GitHub App privée. Voir [activation et limitations](studio.md). Les modifications sont proposées dans une PR ; GitHub reste la source de vérité et l'étape de fusion demeure distincte de la rédaction.

@@ -23,6 +23,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       <ThemeToggle/>
     </div></header>
     <main id="main" className="shell">{children}</main>
-    <footer className="shell footer"><div><Link className="brand" href="/">YAKEDEV<span>.</span></Link><p>Understand. Build. Explore. Research.</p></div><div className="footer-links"><Link href="/about">À propos</Link><a href="https://github.com/YakeDev/knowledge-platform" rel="noopener noreferrer">GitHub ↗</a>{base && <a href="/rss.xml">RSS ↗</a>}</div></footer>
+    <footer className="shell footer"><div><Link className="brand" href="/">YAKEDEV<span>.</span></Link><p>Understand. Build. Explore. Research.</p></div><div className="footer-links"><Link href="/about">À propos</Link><Link href="/studio">Studio</Link><a href="https://github.com/YakeDev/knowledge-platform" rel="noopener noreferrer">GitHub ↗</a>{base && <a href="/rss.xml">RSS ↗</a>}</div></footer>
   </body></html>;
 }

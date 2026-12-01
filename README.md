@@ -30,11 +30,12 @@ Définir `SITE_URL` sur l'origine publique HTTPS pour les métadonnées, le site
 - [Learning Paths](docs/learning-paths.md)
 - [Research Lab](docs/research-lab.md)
 - [Resource Library](docs/resources.md)
+- [Editorial Studio](docs/editorial/studio.md)
 - [Modèle d’article](docs/editorial/article-template.md)
 
 ## État
 
-Site déployé sur Vercel. La bibliothèque, le Knowledge Graph et les parcours constituent le socle fonctionnel. Les contenus sont préparés dans GitHub et validés par CI. Aucun CMS dédié n'est installé ; un brouillon n'apparaît pas sur le site public.
+Site déployé sur Vercel. La bibliothèque, le Knowledge Graph et les parcours constituent le socle fonctionnel. Les contenus sont préparés dans GitHub et validés par CI. Le Studio intégré nécessite une activation GitHub App ; un brouillon n'apparaît pas sur le site public.
 
 ## Licence
 

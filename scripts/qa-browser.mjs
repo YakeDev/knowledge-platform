@@ -65,5 +65,44 @@ try{
  await page.getByRole("button",{name:"Agrandir le zoom"}).click();
  assert.ok(await page.getByRole("button",{name:"Réinitialiser le zoom"}).getByText("125%").count());
  await page.close();
+
+ // Observe the actual canvas projection, not just pointer events.
+ const neural=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+ await neural.addInitScript(()=>{
+  const moveTo=CanvasRenderingContext2D.prototype.moveTo;
+  CanvasRenderingContext2D.prototype.moveTo=function(x,y){
+   if(this.canvas.closest(".hero-diagram") && Math.abs(y-this.canvas.clientHeight*0.06)<0.5){
+    window.__neuralCenter=x/this.canvas.clientWidth;
+   }
+   return moveTo.call(this,x,y);
+  };
+ });
+ await neural.goto(base+"/",{waitUntil:"networkidle"});
+ const hero=neural.locator(".hero");
+ const bounds=await hero.boundingBox();
+ assert.ok(bounds);
+ await neural.waitForFunction(()=>Number.isFinite(window.__neuralCenter));
+ await neural.mouse.move(bounds.x+bounds.width*0.08,bounds.y+bounds.height*0.4);
+ await neural.waitForFunction(()=>window.__neuralCenter<0.48);
+ await neural.mouse.move(bounds.x+bounds.width*0.92,bounds.y+bounds.height*0.4);
+ await neural.waitForFunction(()=>window.__neuralCenter>0.52);
+ await neural.mouse.move(0,0);
+ await neural.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
+ const pause=neural.getByRole("button",{name:"Mettre l’animation en pause"});
+ await pause.click();
+ const neuralCanvas=neural.locator(".hero-diagram canvas");
+ const still=await neuralCanvas.evaluate(c=>c.toDataURL());
+ await neural.mouse.move(bounds.x+bounds.width*0.9,bounds.y+bounds.height*0.4);
+ await neural.waitForTimeout(350);
+ assert.equal(await neuralCanvas.evaluate(c=>c.toDataURL()),still,"Pause should freeze the projection");
+ await neural.getByRole("button",{name:"Reprendre l’animation"}).click();
+ await neural.emulateMedia({reducedMotion:"reduce"});
+ await neural.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
+ const reducedFrame=await neuralCanvas.evaluate(c=>c.toDataURL());
+ await neural.mouse.move(bounds.x+bounds.width*0.1,bounds.y+bounds.height*0.3);
+ await neural.waitForTimeout(350);
+ assert.equal(await neuralCanvas.evaluate(c=>c.toDataURL()),reducedFrame,"Reduced motion should remain static");
+ await neural.screenshot({path:"qa-results/neural-core-desktop.png"});
+ await neural.close();
 }catch(e){failures.push({functional:String(e)});}finally{await browser.close();await writeFile("qa-results/browser.json",JSON.stringify({base,results,failures},null,2));}
 console.log(JSON.stringify({checks:results.length,failures},null,2));if(failures.length)process.exitCode=1;

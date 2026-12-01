@@ -20,8 +20,8 @@
  .header-inner .brand{margin-right:auto}
  .header-inner .theme-button{order:1;margin:0}
  .nav-toggle[data-ready=true]{display:block;order:2}
- .header-inner .nav-frame{order:3;flex-basis:100%;margin:0;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-panel) var(--ease-in-out),visibility var(--motion-panel);visibility:visible}
- .header-inner .nav-frame[data-ready=true][data-open=false]{grid-template-rows:0fr;visibility:hidden;flex-basis:0;width:0;margin:0;position:absolute}
+ .header-inner .nav-frame{order:3;flex-basis:100%;margin:0;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-panel) var(--ease-in-out),margin-top var(--motion-panel) var(--ease-in-out),visibility var(--motion-panel);visibility:visible}
+ .header-inner .nav-frame[data-ready=true][data-open=false]{grid-template-rows:0fr;visibility:hidden;margin-top:-12px}
  .header-inner .nav-frame nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;min-height:0;overflow:hidden;margin:0;order:initial;font-size:14px}
  .header-inner .nav-frame nav a{min-height:44px;display:flex;align-items:center;padding:8px 2px}
  .nav-frame[data-open=true] nav a{animation:yk-panel var(--motion-panel) var(--ease-out) both;animation-delay:calc(var(--nav-index,0)*35ms)}
@@ -45,7 +45,7 @@ body,.site-header,.hero-diagram,.topic-card,.article-card,.resource-card,.graph-
 .hero h1 .hero-word:nth-of-type(2){animation-delay:80ms}
 .hero h1 .hero-word.hero-accent{color:var(--accent);animation-delay:160ms}
 .motion-page-heading{animation:yk-rise var(--motion-panel) var(--ease-out)}
-.motion-reveal{animation:yk-rise var(--motion-reveal) var(--ease-out) both;animation-delay:calc(var(--motion-index,0)*65ms)}
+.motion-reveal{animation:yk-rise var(--motion-reveal) var(--ease-out) backwards;animation-delay:calc(var(--motion-index,0)*65ms)}
 .filters input,.filters select,.lab-filter select{transition:border-color var(--motion-fast),background-color var(--motion-ui)}
 .filters input:hover,.filters select:hover,.lab-filter select:hover{border-color:var(--accent)}
 .result-count{font-variant-numeric:tabular-nums;animation:yk-panel var(--motion-panel) var(--ease-out)}
@@ -65,6 +65,7 @@ body,.site-header,.hero-diagram,.topic-card,.article-card,.resource-card,.graph-
 .graph-node circle{transition:stroke-width var(--motion-fast),fill var(--motion-fast)}
 .graph-detail-content{animation:yk-panel var(--motion-panel) var(--ease-out)}
 .path-steps>li.motion-reveal:not(:last-child)::before{animation:yk-line var(--motion-reveal) var(--ease-out) both}
+.path-progress progress.sr-only{width:1px;height:1px;margin:0}
 .path-meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:16px 0}
 .path-meter span{display:block;height:100%;background:var(--accent);transition:width var(--motion-reveal) var(--ease-out);border-radius:inherit}
 .path-checks label{transition:color var(--motion-ui)}

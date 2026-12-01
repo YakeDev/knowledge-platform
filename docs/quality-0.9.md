@@ -4,4 +4,6 @@
 - CSP partielle (object-src, base-uri, frame-ancestors, form-action) ; pas encore de politique script-src avec nonce.
 - Affichage public des sources, licence et déclaration IA ; images Markdown limitées au répertoire local /images/.
 - Canonical des articles, cache React de lecture au sein du rendu serveur, focus, mouvement réduit et très petits écrans.
-- À valider : tests navigateur mobile et clavier, login/logout et soumission réels, mesures Lighthouse et audits de dépendances, verrouillage des versions par lockfile, protection de main et tests de sécurité OAuth. La permission GitHub Contents couvre le dépôt entier, pas seulement le contenu. Aucun audit exhaustif ni score de performance revendiqué.
+- À valider : tests navigateur mobile et clavier, login/logout et soumission réels, mesures Lighthouse et audits de dépendances, verrouillage des versions par lockfile, et tests de sécurité OAuth. La permission GitHub Contents couvre le dépôt entier, pas seulement le contenu. Aucun audit exhaustif ni score de performance revendiqué.
+
+Décision du propriétaire : protection de main non exigée pour 1.0 ; conserver PR et checks.

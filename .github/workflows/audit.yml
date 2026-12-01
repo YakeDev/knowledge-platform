@@ -1,0 +1,80 @@
+name: Release audit
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Dependency audit
+        id: deps
+        run: |
+          mkdir -p qa-results
+          cp package-lock.json qa-results/package-lock.json
+          set +e
+          npm audit --omit=dev --json > qa-results/npm-audit-production.json
+          prod=$?
+          npm audit --json > qa-results/npm-audit-all.json
+          all=$?
+          set -e
+          node -e 'for(const f of ["production","all"]){const a=require("./qa-results/npm-audit-"+f+".json");console.log(f,JSON.stringify(a.metadata?.vulnerabilities??a.error??a));if(!a.metadata?.vulnerabilities)process.exitCode=1}'
+          test "$prod" -eq 0 && test "$all" -eq 0
+      - name: Build application
+        if: ${{ !cancelled() }}
+        run: npm run build
+        env:
+          SITE_URL: https://yakedev.vercel.app
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Install audit tools in isolated directory
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /tmp/yakedev-qa
+          npm install --prefix /tmp/yakedev-qa --no-audit --no-fund playwright@1.56.1 axe-core@4.11.0 lighthouse@12.8.2
+          ln -s /tmp/yakedev-qa/node_modules/playwright node_modules/playwright
+          ln -s /tmp/yakedev-qa/node_modules/axe-core node_modules/axe-core
+          /tmp/yakedev-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Start local production server
+        if: ${{ !cancelled() }}
+        run: |
+          npm start > qa-results/server.log 2>&1 &
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:3000/ >/dev/null; then exit 0; fi; sleep 1; done
+          exit 1
+        env:
+          SITE_URL: https://yakedev.vercel.app
+      - name: HTTP, SEO and anonymous Studio
+        if: ${{ !cancelled() }}
+        run: node scripts/qa-http.mjs
+      - name: Responsive, keyboard and accessibility
+        if: ${{ !cancelled() }}
+        run: node scripts/qa-browser.mjs
+      - name: Lighthouse mobile and desktop (public production)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -e
+          for device in mobile desktop; do
+            flags=()
+            if [ "$device" = desktop ]; then flags+=(--preset=desktop); fi
+            for entry in home library article; do
+              case "$entry" in home) path=/;; library) path=/library;; article) path=/articles/recherche-binaire;; esac
+              /tmp/yakedev-qa/node_modules/.bin/lighthouse "https://yakedev.vercel.app$path" "${flags[@]}" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="qa-results/lighthouse-$device-$entry.json" --quiet
+            done
+          done
+          node -e 'const fs=require("fs");for(const f of fs.readdirSync("qa-results").filter(f=>f.startsWith("lighthouse-"))){const a=JSON.parse(fs.readFileSync("qa-results/"+f));console.log(f,JSON.stringify(Object.fromEntries(Object.entries(a.categories).map(([k,v])=>[k,Math.round(v.score*100)]))),"LCP",a.audits["largest-contentful-paint"]?.numericValue,"CLS",a.audits["cumulative-layout-shift"]?.numericValue,"TBT",a.audits["total-blocking-time"]?.numericValue);if(a.runtimeError)process.exitCode=1}'
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: release-audit
+          path: qa-results/
+          retention-days: 7

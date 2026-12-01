@@ -4,26 +4,32 @@
 
 An open knowledge platform exploring computer science, software engineering, cybersecurity and security research.
 
-YAKEDEV est une bibliothèque publique de connaissances, un espace de documentation technique et un carnet de recherche évolutif. Les publications sont principalement en français, avec la terminologie technique anglaise lorsque pertinente.
+Bibliothèque publique de connaissances, documentation technique et carnet de recherche évolutif, principalement en français.
 
-## Périmètre
+## Développement
 
-Computer science, programmation, architecture logicielle, systèmes, réseaux, intelligence artificielle, cryptographie, cybersécurité et recherche en sécurité.
+Node.js 22+, npm.
 
-## État du projet
+```sh
+npm install
+npm run dev
+npm run typecheck
+npm test
+npm run build
+```
 
-Phase de conception. La plateforme n'est pas encore déployée.
-
-La stack envisagée est Next.js, TypeScript, Tailwind CSS et du contenu versionné dans GitHub. Les choix d'intégration éditoriale et de déploiement seront vérifiés avant implémentation.
+Définir `SITE_URL` sur l'origine publique HTTPS pour les métadonnées, le sitemap et RSS.
 
 ## Documentation
 
 - [Direction artistique](docs/design/identity.md)
+- [Architecture](docs/architecture.md)
+- [Flux éditorial](docs/editorial/workflow.md)
 
-## Principes éditoriaux
+## État
 
-Rigueur technique, sources vérifiables, respect de la confidentialité, transparence sur l'assistance rédactionnelle de l'IA et divulgation responsable des vulnérabilités.
+Socle initial en cours de validation. Aucun article fictif, aucun CMS dédié et aucun déploiement de production confirmé.
 
 ## Licence
 
-Voir [LICENSE](LICENSE). Le régime de licence des futurs contenus éditoriaux et des éléments de marque sera précisé séparément avant publication.
+Code : [MIT](LICENSE). Les conditions des contenus éditoriaux et de la marque seront précisées séparément avant publication.

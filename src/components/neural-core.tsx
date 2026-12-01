@@ -53,6 +53,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     let frame: number | null = null;
     let last = 0, elapsed = 0;
     let targetX = 0, targetY = 0, tiltX = 0, tiltY = 0;
+    let touchId: number | null = null, recenterAt = 0;
 
     function draw() {
       if (!width || !height) return;
@@ -169,6 +170,9 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       if (delta >= 1000 / 30 - 1) {
         elapsed += Math.min(delta, 100) / 1000;
         last = now;
+        if (recenterAt && now >= recenterAt) {
+          recenterAt = 0; targetX = 0; targetY = 0;
+        }
         const smoothing = 1 - Math.exp(-Math.min(delta, 100) / 120);
         tiltX += (targetX - tiltX) * smoothing;
         tiltY += (targetY - tiltY) * smoothing;
@@ -186,19 +190,46 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     syncRef.current = sync;
     function onMotion() {
       setReduced(media.matches);
-      if (media.matches) { targetX = 0; targetY = 0; tiltX = 0; tiltY = 0; elapsed = 0; draw(); }
+      if (media.matches) { touchId = null; recenterAt = 0; targetX = 0; targetY = 0; tiltX = 0; tiltY = 0; elapsed = 0; draw(); }
       sync();
     }
     function move(event: PointerEvent) {
       if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
       if (!active()) return;
-      const rect = interactionArea.getBoundingClientRect();
+      recenterAt = 0;
+      aim(event, interactionArea);
+    }
+    function aim(event: PointerEvent, area: HTMLElement) {
+      const rect = area.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const clamp = (value: number) => Math.max(-1, Math.min(1, value));
       targetY = clamp(2 * (event.clientX - rect.left) / rect.width - 1) * 0.85;
       targetX = clamp(2 * (event.clientY - rect.top) / rect.height - 1) * 0.55;
     }
-    function leave() { targetX = 0; targetY = 0; }
+    function leave(event: PointerEvent) {
+      if (event.pointerType === "touch") return;
+      targetX = 0; targetY = 0; recenterAt = 0;
+    }
+    // Touch is confined to the illustration so scrolling and links remain usable.
+    function touchStart(event: PointerEvent) {
+      if (event.pointerType !== "touch" || !event.isPrimary || !active()) return;
+      touchId = event.pointerId; recenterAt = 0;
+      aim(event, surface!);
+    }
+    function touchMove(event: PointerEvent) {
+      if (event.pointerType !== "touch" || event.pointerId !== touchId || !active()) return;
+      aim(event, surface!);
+    }
+    function touchEnd(event: PointerEvent) {
+      if (event.pointerType !== "touch" || event.pointerId !== touchId) return;
+      touchId = null;
+      // A short tap must remain visible long enough for the easing to take effect.
+      recenterAt = performance.now() + 650;
+    }
+    function touchCancel(event: PointerEvent) {
+      if (event.pointerType !== "touch" || event.pointerId !== touchId) return;
+      touchId = null; recenterAt = 0; targetX = 0; targetY = 0;
+    }
     theme();
     resize();
     const sizes = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
@@ -214,6 +245,10 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     media.addEventListener("change", onMotion);
     interactionArea.addEventListener("pointermove", move, { passive: true });
     interactionArea.addEventListener("pointerleave", leave);
+    surface.addEventListener("pointerdown", touchStart, { passive: true });
+    surface.addEventListener("pointermove", touchMove, { passive: true });
+    surface.addEventListener("pointerup", touchEnd, { passive: true });
+    surface.addEventListener("pointercancel", touchCancel, { passive: true });
     onMotion();
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -223,6 +258,10 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       media.removeEventListener("change", onMotion);
       interactionArea.removeEventListener("pointermove", move);
       interactionArea.removeEventListener("pointerleave", leave);
+      surface.removeEventListener("pointerdown", touchStart);
+      surface.removeEventListener("pointermove", touchMove);
+      surface.removeEventListener("pointerup", touchEnd);
+      surface.removeEventListener("pointercancel", touchCancel);
       syncRef.current = () => {};
     };
   }, []);
@@ -238,7 +277,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       <div className="diagram-label" aria-hidden="true">FIG. 01 — NEURAL CORE</div>
       <div ref={host} aria-hidden="true" style={{ position: "relative", width: "100%" }}>
         <div style={{ visibility: ready ? "hidden" : "visible" }}>{children}</div>
-        <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }} />
+        <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none", touchAction: reduced ? "auto" : "pan-y pinch-zoom" }} />
       </div>
       <div className="diagram-foot" aria-hidden="true"><span>INPUT / CURIOSITY</span><span>OUTPUT / KNOWLEDGE</span></div>
       <button type="button" onClick={toggle}

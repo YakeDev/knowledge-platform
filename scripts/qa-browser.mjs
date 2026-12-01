@@ -86,7 +86,12 @@ try{
  await neural.waitForFunction(()=>window.__neuralCenter<0.48);
  await neural.mouse.move(bounds.x+bounds.width*0.92,bounds.y+bounds.height*0.4);
  await neural.waitForFunction(()=>window.__neuralCenter>0.52);
+ await neural.waitForFunction(()=>window.__neuralCenter>0.54);
+ const beforeReturn=await neural.evaluate(()=>window.__neuralCenter-0.5);
  await neural.mouse.move(0,0);
+ await neural.waitForTimeout(350);
+ const earlyReturn=await neural.evaluate(()=>window.__neuralCenter-0.5);
+ assert.ok(earlyReturn>beforeReturn*0.65,"Return should ease in gently, not snap back");
  await neural.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
  const pause=neural.getByRole("button",{name:"Mettre l’animation en pause"});
  await pause.click();
@@ -136,6 +141,8 @@ try{
  }
  await mobile.waitForFunction(()=>window.__neuralCenter>0.52);
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ await mobile.waitForTimeout(650);
+ assert.ok(await mobile.evaluate(()=>window.__neuralCenter>0.515),"Touch release should return gradually");
  await mobile.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
  await mobile.close();
 }catch(e){failures.push({functional:String(e)});}finally{await browser.close();await writeFile("qa-results/browser.json",JSON.stringify({base,results,failures},null,2));}

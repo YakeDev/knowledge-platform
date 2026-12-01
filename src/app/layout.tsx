@@ -19,7 +19,7 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <a className="skip-link" href="#main">Aller au contenu</a>
     <header className="site-header"><div className="shell header-inner">
       <Link className="brand" href="/" aria-label="YAKEDEV, accueil">YAKEDEV<span>.</span></Link>
-      <nav aria-label="Navigation principale"><Link href="/library">Bibliothèque</Link><Link href="/graph">Knowledge Graph</Link><Link href="/paths">Parcours</Link><Link href="/lab">Research Lab</Link><Link href="/about">À propos</Link></nav>
+      <nav aria-label="Navigation principale"><Link href="/library">Bibliothèque</Link><Link href="/graph">Knowledge Graph</Link><Link href="/paths">Parcours</Link><Link href="/lab">Research Lab</Link><Link href="/resources">Ressources</Link><Link href="/about">À propos</Link></nav>
       <ThemeToggle/>
     </div></header>
     <main id="main" className="shell">{children}</main>

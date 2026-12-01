@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
-  outputFileTracingIncludes: { "/library": ["./content/articles/**/*"], "/graph": ["./content/articles/**/*"] },
+  outputFileTracingIncludes: { "/library": ["./content/articles/**/*"], "/graph": ["./content/articles/**/*"], "/lab": ["./content/articles/**/*"] },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

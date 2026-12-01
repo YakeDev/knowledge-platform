@@ -34,3 +34,7 @@ Les identifiants optionnels `concepts` relient un article aux concepts contrôl�
 Le rendu accepte Markdown et GFM, sans exécution de MDX ni HTML brut. Les exemples de code sont du texte. Les images doivent être optimisées et leurs droits documentés.
 
 La licence des articles reste à confirmer séparément de MIT avant la première publication. Une interface CMS dédiée, authentifiée et compatible GitHub pourra être évaluée après validation du socle.
+
+## Administration et prochaine décision
+
+GitHub reste l'administration authentifiée disponible : édition, prévisualisation Markdown, branches, pull requests et historique. L'intégration Keystatic en mode GitHub nécessite une application GitHub dédiée et des secrets d'environnement, avec validation de compatibilité Next.js 16 / React 19. Ne pas ajouter un CMS non testé au site de production. Documentation : https://keystatic.com/docs/github-mode et https://keystatic.com/docs/installation-next-js. Aucune clé n'est stockée dans ce dépôt.

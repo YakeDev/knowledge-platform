@@ -16,12 +16,21 @@ level: Fondamental
 tags: [algorithmes]
 concepts: [algorithms, binary-search]
 status: draft
+aiAssisted: true
+sources:
+  - https://example.org/reference
 ---
 ```
 
 Puis le texte, avec titres de niveau 2 et 3, références et note d'assistance IA lorsque pertinente. Les sujets autorisés sont définis dans src/lib/topics.ts. Les statuts draft et archived sont exclus du catalogue, mais leurs fichiers restent publics sur GitHub. Les informations non destinées au public doivent rester hors de ce dépôt. Le statut published est nécessaire pour afficher un article.
 
 Les identifiants optionnels `concepts` relient un article aux concepts contrôlés de `src/lib/knowledge.ts`. Vérifier que le contenu traite réellement chaque concept indiqué. Un nouveau concept ou lien pédagogique doit être validé éditorialement ; les prérequis conseillés ne doivent pas former de cycles.
+
+## Contrôles automatiques
+
+La commande npm run content:check, intégrée à GitHub Actions, valide également les brouillons (sans les exposer dans le catalogue), les statuts, la déclaration d'assistance IA, les URL de références et les doublons de titres. Elle exige une licence explicite pour published. Elle ne garantit pas la qualité scientifique, la validité en ligne des liens ni la titularité des droits : ces contrôles restent éditoriaux.
+
+Le dépôt GitHub étant public, les brouillons qui y sont déposés sont consultables sur GitHub, même s'ils ne paraissent pas sur YAKEDEV.
 
 ## Publication
 

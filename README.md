@@ -28,6 +28,7 @@ Définir `SITE_URL` sur l'origine publique HTTPS pour les métadonnées, le site
 - [Flux éditorial](docs/editorial/workflow.md)
 - [Knowledge Graph](docs/knowledge-graph.md)
 - [Learning Paths](docs/learning-paths.md)
+- [Research Lab](docs/research-lab.md)
 - [Modèle d’article](docs/editorial/article-template.md)
 
 ## État

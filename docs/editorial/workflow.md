@@ -47,3 +47,7 @@ La licence des articles reste à confirmer séparément de MIT avant la premièr
 ## Administration et prochaine décision
 
 GitHub reste l'administration authentifiée disponible : édition, prévisualisation Markdown, branches, pull requests et historique. L'intégration Keystatic en mode GitHub nécessite une application GitHub dédiée et des secrets d'environnement, avec validation de compatibilité Next.js 16 / React 19. Ne pas ajouter un CMS non testé au site de production. Documentation : https://keystatic.com/docs/github-mode et https://keystatic.com/docs/installation-next-js. Aucune clé n'est stockée dans ce dépôt.
+
+## Research Lab
+
+Pour un travail de recherche ou d'expérimentation, utiliser la fiche optionnelle research décrite dans [Research Lab](../research-lab.md). Les états scientifiques ne remplacent pas les statuts éditoriaux. Les résultats doivent être étayés, attribués et expurgés des informations non publiques.

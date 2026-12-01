@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { toString } from "mdast-util-to-string";
 import GithubSlugger from "github-slugger";
 import { conceptById } from "./knowledge";
+import { parseResearch } from "./research";
 
 export type Article = ArticleMeta & { body: string };
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -24,8 +25,9 @@ export function parseArticle(slug: string, source: string): Article | null {
   if (!Array.isArray(data.tags) || !data.tags.every((t: unknown) => typeof t === "string" && t.trim().length > 0)) throw new Error(slug + ": invalid tags");
   const concepts: unknown = data.concepts ?? [];
   if (!Array.isArray(concepts) || !concepts.every((id: unknown) => typeof id === "string" && conceptById(id))) throw new Error(slug + ": unknown concept");
+  const research = parseResearch(data.research);
   const body = content.trim();
-  return { slug, title: data.title, description: data.description, date, topic: data.topic as Topic, level: data.level as Level, tags: [...new Set<string>(data.tags)], concepts: [...new Set<string>(concepts)], minutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 220)), body };
+  return { slug, title: data.title, description: data.description, date, topic: data.topic as Topic, level: data.level as Level, tags: [...new Set<string>(data.tags)], concepts: [...new Set<string>(concepts)], ...(research ? {research} : {}), minutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 220)), body };
 }
 export function getArticles(directory = root): Article[] {
   if (!fs.existsSync(directory)) return [];

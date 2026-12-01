@@ -9,6 +9,7 @@ import { getArticle, getArticles, getHeadings } from "@/lib/content";
 import { dateLabel } from "@/lib/site";
 import { topics } from "@/lib/topics";
 import { libraryHref } from "@/lib/search";
+import { conceptById } from "@/lib/knowledge";
 import { CodeBlock } from "@/components/code-block";
 type Props = { params: Promise<{slug: string}> };
 export const dynamicParams = false;
@@ -28,6 +29,7 @@ export default async function ArticlePage({params}:Props) {
     {headings.length>0 && <details className="mobile-toc"><summary>Sommaire</summary>{headings.map(h=><a key={h.id} href={"#"+h.id}>{h.text}</a>)}</details>}
     <div className="prose"><Markdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSlug,{prefix:"section-"}],rehypeHighlight]} components={{pre:({node,...props})=><CodeBlock {...props}/>}}>{a.body}</Markdown></div>
     <div className="tag-list">{a.tags.map(t=><Link key={t} href={libraryHref({tag:t})}>{t}</Link>)}</div>
+    {!!a.concepts?.length && <section className="related"><h2>Concepts associés</h2>{a.concepts.map(id=><Link key={id} href={"/graph?concept="+id}>{conceptById(id)?.title} ↗</Link>)}</section>}
     {related.length>0 && <section className="related"><h2>À lire également</h2>{related.map(b=><Link key={b.slug} href={"/articles/"+b.slug}>{b.title} →</Link>)}</section>}
     </article>{headings.length>0 && <aside className="toc"><nav aria-label="Sommaire"><div className="eyebrow">DANS CET ARTICLE</div>{headings.map(h=><a key={h.id} className={h.depth===3?"toc-sub":""} href={"#"+h.id}>{h.text}</a>)}</nav></aside>}</div></section>;
 }

@@ -46,6 +46,21 @@ try{
  await page.goto(base+"/articles/recherche-binaire");
  assert.ok(await page.getByText("Sources et transparence",{exact:true}).isVisible());
  assert.ok(await page.getByText("CC BY-NC-SA 4.0",{exact:true}).isVisible());
+ await page.setViewportSize({width:320,height:740});
+ const scrollable=page.locator(".code-block pre").filter({visible:true});
+ let testedScroll=false;
+ for(const pre of await scrollable.all()){
+  if(!await pre.evaluate(el=>el.scrollWidth>el.clientWidth+1))continue;
+  assert.equal(await pre.getAttribute("tabindex"),"0");
+  assert.ok(await pre.getAttribute("aria-label"));
+  await pre.focus();
+  assert.ok(await pre.evaluate(el=>document.activeElement===el));
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(el=>el.scrollLeft>0,await pre.elementHandle());
+  testedScroll=true;
+ }
+ assert.ok(testedScroll,"Expected a horizontally scrollable code block at 320px");
+ await page.setViewportSize({width:1440,height:900});
  await page.goto(base+"/graph");
  await page.getByRole("button",{name:"Agrandir le zoom"}).click();
  assert.ok(await page.getByRole("button",{name:"Réinitialiser le zoom"}).getByText("125%").count());

@@ -22,3 +22,6 @@ GitHub Actions run 46725966835, production 908e0a01d649eb63dc642e4ef4ac36266895d
 | Article desktop | 100 | 100 | 100 | 100 | 496 | 0,008 |
 
 Tous les objectifs Lighthouse sont atteints, mais l'accessibilité de la bibliothèque mérite examen. L'échec du workflow provient de l'installation Chromium Playwright 1.56.1 sur Ubuntu 26.04 ; aucun résultat responsive/axe ne peut en être déduit. Le runner d'audit est fixé à Ubuntu 24.04 pour relancer les contrôles. Les résultats restent des mesures de laboratoire ponctuelles, pas des garanties ni des données terrain.
+
+## Deuxième exécution — 1 décembre 2026
+Run 46726680603 : 72 configurations analysées, quatre violations axe `scrollable-region-focusable` sur les blocs de code de l'article à 320 et 390 px, dans les deux thèmes. Aucun débordement horizontal global ni autre échec signalé par ce run. Correction : rendre les zones de code accessibles au clavier, avec nom accessible et focus visible dans le conteneur. Ajout d'un test de défilement horizontal au clavier sur 320 px. Validation de cette correction attendue dans la CI suivante ; aucune règle axe désactivée. npm audit : 0 vulnérabilité signalée ; Lighthouse mobile 97/100 accueil, 100/100 bibliothèque, 99/100 article ; desktop 100/100 en performance sur les trois pages.

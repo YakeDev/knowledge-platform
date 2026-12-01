@@ -234,8 +234,8 @@ export function NeuralCore({ children }: { children: ReactNode }) {
         <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, pointerEvents: "none" }} />
       </div>
       <div className="diagram-foot" aria-hidden="true"><span>INPUT / CURIOSITY</span><span>OUTPUT / KNOWLEDGE</span></div>
-      <button type="button" hidden={!ready || reduced} onClick={toggle}
-        style={{ marginTop: 8, background: "transparent", color: "var(--muted)", border: "1px solid var(--control)", borderRadius: 4, padding: "5px 10px", minHeight: 44, font: "11px var(--mono)" }}>
+      <button type="button" onClick={toggle}
+        style={{ visibility: ready && !reduced ? "visible" : "hidden", marginTop: 8, background: "transparent", color: "var(--muted)", border: "1px solid var(--control)", borderRadius: 4, padding: "5px 10px", minHeight: 44, font: "11px var(--mono)" }}>
         {paused ? "Reprendre l’animation" : "Mettre l’animation en pause"}
       </button>
     </div>

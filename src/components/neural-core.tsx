@@ -8,6 +8,8 @@ type Edge = { a: number; b: number; phase: number };
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const TAU = Math.PI * 2;
+const RETURN_DURATION = 1.8; // seconds, sine.inOut equivalent
+const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 function makeNetwork(count: number) {
   const points: Point[] = Array.from({ length: count }, (_, i) => {
@@ -54,6 +56,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     let last = 0, elapsed = 0;
     let targetX = 0, targetY = 0, tiltX = 0, tiltY = 0;
     let touchId: number | null = null, recenterAt = 0;
+    let returnMotion: { x: number; y: number; start: number } | null = null;
 
     function draw() {
       if (!width || !height) return;
@@ -171,14 +174,27 @@ export function NeuralCore({ children }: { children: ReactNode }) {
         elapsed += Math.min(delta, 100) / 1000;
         last = now;
         if (recenterAt && now >= recenterAt) {
-          recenterAt = 0; targetX = 0; targetY = 0;
+          beginReturn();
         }
-        const smoothing = 1 - Math.exp(-Math.min(delta, 100) / 120);
-        tiltX += (targetX - tiltX) * smoothing;
-        tiltY += (targetY - tiltY) * smoothing;
+        if (returnMotion) {
+          const progress = Math.min(1, (elapsed - returnMotion.start) / RETURN_DURATION);
+          const remaining = 1 - easeInOutSine(progress);
+          tiltX = returnMotion.x * remaining;
+          tiltY = returnMotion.y * remaining;
+          if (progress >= 1) returnMotion = null;
+        } else {
+          const smoothing = 1 - Math.exp(-Math.min(delta, 100) / 165);
+          tiltX += (targetX - tiltX) * smoothing;
+          tiltY += (targetY - tiltY) * smoothing;
+        }
         draw();
       }
       frame = requestAnimationFrame(tick);
+    }
+    function beginReturn() {
+      recenterAt = 0;
+      targetX = 0; targetY = 0;
+      returnMotion = { x: tiltX, y: tiltY, start: elapsed };
     }
     function sync() {
       if (active()) {
@@ -190,7 +206,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     syncRef.current = sync;
     function onMotion() {
       setReduced(media.matches);
-      if (media.matches) { touchId = null; recenterAt = 0; targetX = 0; targetY = 0; tiltX = 0; tiltY = 0; elapsed = 0; draw(); }
+      if (media.matches) { touchId = null; recenterAt = 0; returnMotion = null; targetX = 0; targetY = 0; tiltX = 0; tiltY = 0; elapsed = 0; draw(); }
       sync();
     }
     function move(event: PointerEvent) {
@@ -200,6 +216,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       aim(event, interactionArea);
     }
     function aim(event: PointerEvent, area: HTMLElement) {
+      returnMotion = null;
       const rect = area.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const clamp = (value: number) => Math.max(-1, Math.min(1, value));
@@ -208,7 +225,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     }
     function leave(event: PointerEvent) {
       if (event.pointerType === "touch") return;
-      targetX = 0; targetY = 0; recenterAt = 0;
+      beginReturn();
     }
     // Touch is confined to the illustration so scrolling and links remain usable.
     function touchStart(event: PointerEvent) {
@@ -224,11 +241,11 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       if (event.pointerType !== "touch" || event.pointerId !== touchId) return;
       touchId = null;
       // A short tap must remain visible long enough for the easing to take effect.
-      recenterAt = performance.now() + 650;
+      recenterAt = performance.now() + 350;
     }
     function touchCancel(event: PointerEvent) {
       if (event.pointerType !== "touch" || event.pointerId !== touchId) return;
-      touchId = null; recenterAt = 0; targetX = 0; targetY = 0;
+      touchId = null; beginReturn();
     }
     theme();
     resize();

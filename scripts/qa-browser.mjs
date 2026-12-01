@@ -104,5 +104,39 @@ try{
  assert.equal(await neuralCanvas.evaluate(c=>c.toDataURL()),reducedFrame,"Reduced motion should remain static");
  await neural.screenshot({path:"qa-results/neural-core-desktop.png"});
  await neural.close();
+
+ // Real touch input on an emulated mobile device, including horizontal drag.
+ const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:"no-preference"});
+ await mobile.addInitScript(()=>{
+  const moveTo=CanvasRenderingContext2D.prototype.moveTo;
+  CanvasRenderingContext2D.prototype.moveTo=function(x,y){
+   if(this.canvas.closest(".hero-diagram") && Math.abs(y-this.canvas.clientHeight*0.06)<0.5){
+    window.__neuralCenter=x/this.canvas.clientWidth;
+   }
+   return moveTo.call(this,x,y);
+  };
+ });
+ await mobile.goto(base+"/",{waitUntil:"networkidle"});
+ const mobileCanvas=mobile.locator(".hero-diagram canvas");
+ await mobileCanvas.scrollIntoViewIfNeeded();
+ await mobile.waitForFunction(()=>Number.isFinite(window.__neuralCenter));
+ assert.ok((await mobileCanvas.evaluate(c=>getComputedStyle(c).touchAction)).includes("pan-y"));
+ const mb=await mobileCanvas.boundingBox();
+ assert.ok(mb);
+ const my=mb.y+mb.height*0.5;
+ await mobile.touchscreen.tap(mb.x+mb.width*0.15,my);
+ await mobile.waitForFunction(()=>window.__neuralCenter<0.48);
+ await mobile.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
+ const cdp=await mobile.context().newCDPSession(mobile);
+ const point=x=>({x,y:my,id:1});
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point(mb.x+mb.width*0.15)]});
+ await mobile.waitForFunction(()=>window.__neuralCenter<0.48);
+ for(const fraction of [0.3,0.5,0.7,0.85]){
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[point(mb.x+mb.width*fraction)]});
+ }
+ await mobile.waitForFunction(()=>window.__neuralCenter>0.52);
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ await mobile.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
+ await mobile.close();
 }catch(e){failures.push({functional:String(e)});}finally{await browser.close();await writeFile("qa-results/browser.json",JSON.stringify({base,results,failures},null,2));}
 console.log(JSON.stringify({checks:results.length,failures},null,2));if(failures.length)process.exitCode=1;

@@ -9,4 +9,4 @@ export const topics = [
 export type Topic = typeof topics[number]["id"];
 export const levels = ["Fondamental", "Intermédiaire", "Avancé"] as const;
 export type Level = typeof levels[number];
-export type ArticleMeta = { slug: string; title: string; description: string; date: string; topic: Topic; tags: string[]; level: Level; minutes: number };
+export type ArticleMeta = { slug: string; title: string; description: string; date: string; topic: Topic; tags: string[]; level: Level; minutes: number; concepts?: string[] };

@@ -19,9 +19,9 @@
  .header-inner{flex-wrap:wrap;gap:12px;padding-block:14px;min-height:70px}
  .header-inner .brand{margin-right:auto}
  .header-inner .theme-button{order:1;margin:0}
- .nav-toggle[data-ready=true]{display:block;order:2}
+ .header-inner .nav-toggle{display:block;order:2}
  .header-inner .nav-frame{order:3;flex-basis:100%;margin:0;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--motion-panel) var(--ease-in-out),margin-top var(--motion-panel) var(--ease-in-out),visibility var(--motion-panel);visibility:visible}
- .header-inner .nav-frame[data-ready=true][data-open=false]{grid-template-rows:0fr;visibility:hidden;margin-top:-12px}
+ .header-inner .nav-frame[data-open=false]{grid-template-rows:0fr;visibility:hidden;margin-top:-12px}
  .header-inner .nav-frame nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;min-height:0;overflow:hidden;margin:0;order:initial;font-size:14px}
  .header-inner .nav-frame nav a{min-height:44px;display:flex;align-items:center;padding:8px 2px}
  .nav-frame[data-open=true] nav a{animation:yk-panel var(--motion-panel) var(--ease-out) both;animation-delay:calc(var(--nav-index,0)*35ms)}
@@ -50,6 +50,8 @@ body,.site-header,.hero-diagram,.topic-card,.article-card,.resource-card,.graph-
 .filters input:hover,.filters select:hover,.lab-filter select:hover{border-color:var(--accent)}
 .result-count{font-variant-numeric:tabular-nums;animation:yk-panel var(--motion-panel) var(--ease-out)}
 .index-strip strong,.lab-stats strong{font-variant-numeric:tabular-nums}
+.lab-stats strong>span{font:inherit;color:inherit}
+.theme-button .ui-icon{animation:yk-pop var(--motion-ui) var(--ease-out)}
 .reading-motion{position:fixed;inset:0 0 auto;height:3px;z-index:50;pointer-events:none}
 .reading-motion span{display:block;height:100%;background:var(--accent);transform:scaleX(var(--reading-progress,0));transform-origin:left}
 .toc a,.mobile-toc a{border-left:2px solid transparent;padding-left:8px;transition:color var(--motion-fast),border-color var(--motion-fast)}
@@ -59,8 +61,9 @@ body,.site-header,.hero-diagram,.topic-card,.article-card,.resource-card,.graph-
 .code-toolbar button[data-copy-state=success] .ui-icon{animation:yk-pop var(--motion-panel) var(--ease-out)}
 .code-toolbar button[data-copy-state=error]{color:var(--rose)}
 .graph-svg{transition:width var(--motion-panel) var(--ease-out),min-width var(--motion-panel) var(--ease-out)}
-.graph-edge{transition:stroke-opacity var(--motion-ui) var(--ease-out),stroke-width var(--motion-ui) var(--ease-out)}
+.graph-edge{animation:yk-edge-in var(--motion-reveal) var(--ease-out);transition:stroke-opacity var(--motion-ui) var(--ease-out),stroke-width var(--motion-ui) var(--ease-out)}
 .graph-node{transition:transform var(--motion-panel) var(--ease-out),opacity var(--motion-ui) var(--ease-out);animation:yk-graph-appear var(--motion-panel) var(--ease-out)}
+@keyframes yk-edge-in{from{stroke-opacity:0}}
 @keyframes yk-graph-appear{from{opacity:.65}to{opacity:1}}
 .graph-node circle{transition:stroke-width var(--motion-fast),fill var(--motion-fast)}
 .graph-detail-content{animation:yk-panel var(--motion-panel) var(--ease-out)}

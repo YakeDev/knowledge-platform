@@ -11,6 +11,7 @@ export function KnowledgeGraph({nodes,edges,initialId}:{nodes:GraphNode[];edges:
   const [selected,setSelected]=useState(initialId);
   const [scope,setScope]=useState("");
   const [showRelations,setShowRelations]=useState(true);
+  const [zoom,setZoom]=useState(1);
   const node=nodes.find(n=>n.id===selected)??nodes[0];
   const byId=new Map(nodes.map(n=>[n.id,n]));
   const visible=nodes.filter(n=>!scope||n.topic===scope);
@@ -25,7 +26,7 @@ export function KnowledgeGraph({nodes,edges,initialId}:{nodes:GraphNode[];edges:
     children.forEach((n,j)=>{
       const spread=children.length===1?0:(j-(children.length-1)/2)*.66;
       const a=angle+spread, radius=groups.length===1?165:105;
-      positions.set(n.id,{x:center.x+radius*Math.cos(a),y:center.y+radius*Math.sin(a)});
+      positions.set(n.id,{x:center.x+radius*Math.cos(a),y:Math.max(45,Math.min(565,center.y+radius*Math.sin(a)))});
     });
   });
   const connected=edges.filter(e=>e.from===node.id||e.to===node.id);
@@ -33,7 +34,7 @@ export function KnowledgeGraph({nodes,edges,initialId}:{nodes:GraphNode[];edges:
   function select(id:string){const next=byId.get(id);if(next&&scope&&next.topic!==scope)setScope("");setSelected(id);}
   return <div className="graph-shell">
     <div className="graph-controls"><label>Domaine<select value={scope} onChange={e=>{const value=e.target.value;setScope(value);if(value&&node.topic!==value)setSelected("topic:"+value);}}><option value="">Tous les domaines</option>{topics.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label className="graph-check"><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Afficher les liens entre concepts</label></div>
-    <div className="graph-layout"><div className="graph-board"><div className="eyebrow graph-board-label">FIG. 02 / KNOWLEDGE GRAPH</div><div className="graph-scroll"><svg viewBox="0 0 900 600" className="graph-svg" role="group" aria-label="Carte des domaines et concepts. Une liste équivalente est disponible sous la carte.">
+    <div className="graph-layout"><div className="graph-board"><div className="eyebrow graph-board-label graph-toolbar"><span>FIG. 02 / KNOWLEDGE GRAPH</span><div className="graph-zoom"><button type="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Réduire le zoom">−</button><button type="button" onClick={()=>setZoom(1)} aria-label="Réinitialiser le zoom">{Math.round(zoom*100)}%</button><button type="button" disabled={zoom>=2.5} onClick={()=>setZoom(z=>Math.min(2.5,z+.25))} aria-label="Agrandir le zoom">+</button></div></div><div className="graph-scroll" tabIndex={0} aria-label="Zone graphique défilable"><svg viewBox="0 0 900 600" className="graph-svg" style={{width:(zoom*100)+"%",minWidth:(620*zoom)+"px"}} role="group" aria-label="Carte des domaines et concepts. Une liste équivalente est disponible sous la carte.">
       <defs><pattern id="knowledge-dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--muted)" opacity=".15"/></pattern><marker id="knowledge-arrow" markerWidth="8" markerHeight="8" refX="15" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"/></marker></defs>
       <rect width="900" height="600" fill="url(#knowledge-dots)"/>
       {edges.filter(e=>shown.has(e.from)&&shown.has(e.to)&&(showRelations||e.kind==="belongs")).map(e=>{const a=positions.get(e.from)!,b=positions.get(e.to)!;return <line key={e.from+e.to+e.kind} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={e.kind==="prerequisite"?"var(--accent)":"var(--muted)"} strokeOpacity={e.from===node.id||e.to===node.id? .9:.32} strokeWidth={e.kind==="belongs"?1.2:1.7} strokeDasharray={e.kind==="related"?"4 5":undefined} markerEnd={e.kind==="prerequisite"?"url(#knowledge-arrow)":undefined}/>;})}

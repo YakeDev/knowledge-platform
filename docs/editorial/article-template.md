@@ -9,10 +9,16 @@ description: "Résumé autonome"
 date: "AAAA-MM-JJ"
 topic: computer-science
 level: Fondamental
-tags: []
+tags: [algorithmes]
+concepts: [algorithms]
 status: draft
+aiAssisted: true
+sources:
+  - https://example.org/reference
 ---
 ```
+
+Le lien d'exemple doit être remplacé par une source réelle. Pour un article publié, le champ license doit contenir une licence explicitement autorisée. Ne jamais ajouter un contenu privé au dépôt public.
 
 ## Liste de contrôle
 

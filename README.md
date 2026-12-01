@@ -15,6 +15,7 @@ npm install
 npm run dev
 npm run typecheck
 npm test
+npm run content:check
 npm run build
 ```
 
@@ -25,10 +26,13 @@ Définir `SITE_URL` sur l'origine publique HTTPS pour les métadonnées, le site
 - [Direction artistique](docs/design/identity.md)
 - [Architecture](docs/architecture.md)
 - [Flux éditorial](docs/editorial/workflow.md)
+- [Knowledge Graph](docs/knowledge-graph.md)
+- [Learning Paths](docs/learning-paths.md)
+- [Modèle d’article](docs/editorial/article-template.md)
 
 ## État
 
-Socle initial en cours de validation. Aucun article fictif, aucun CMS dédié et aucun déploiement de production confirmé.
+Site déployé sur Vercel. La bibliothèque, le Knowledge Graph et les parcours constituent le socle fonctionnel. Les contenus sont préparés dans GitHub et validés par CI. Aucun CMS dédié n'est installé ; un brouillon n'apparaît pas sur le site public.
 
 ## Licence
 

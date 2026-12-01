@@ -20,6 +20,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - run: npm run content:check
       - run: npm run build
         env:
           SITE_URL: https://example.invalid

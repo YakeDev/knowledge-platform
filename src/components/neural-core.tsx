@@ -43,6 +43,8 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     const context = surface.getContext("2d");
     if (!context) return;
     const ctx = context;
+    // Capture movement over the whole hero, not just the canvas.
+    const interactionArea = element.closest<HTMLElement>(".hero") ?? element;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0, height = 0, dpr = 1;
     let accent = "", muted = "";
@@ -56,7 +58,8 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       if (!width || !height) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const cx = width / 2, cy = height / 2;
+      const cx = width / 2 + tiltY * width * 0.065;
+      const cy = height / 2 + tiltX * height * 0.065;
       const radius = Math.min(width, height) * 0.325 * (1 + 0.025 * Math.sin(elapsed * 0.85));
       const angle = elapsed * 0.15 + 0.55 + tiltY;
       const pitch = 0.27 + tiltX;
@@ -166,8 +169,9 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       if (delta >= 1000 / 30 - 1) {
         elapsed += Math.min(delta, 100) / 1000;
         last = now;
-        tiltX += (targetX - tiltX) * 0.09;
-        tiltY += (targetY - tiltY) * 0.09;
+        const smoothing = 1 - Math.exp(-Math.min(delta, 100) / 120);
+        tiltX += (targetX - tiltX) * smoothing;
+        tiltY += (targetY - tiltY) * smoothing;
         draw();
       }
       frame = requestAnimationFrame(tick);
@@ -186,10 +190,13 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       sync();
     }
     function move(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || !active()) return;
-      const rect = element!.getBoundingClientRect();
-      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.42;
-      targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.32;
+      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      if (!active()) return;
+      const rect = interactionArea.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+      targetY = clamp(2 * (event.clientX - rect.left) / rect.width - 1) * 0.85;
+      targetX = clamp(2 * (event.clientY - rect.top) / rect.height - 1) * 0.55;
     }
     function leave() { targetX = 0; targetY = 0; }
     theme();
@@ -205,8 +212,8 @@ export function NeuralCore({ children }: { children: ReactNode }) {
     colors.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
     document.addEventListener("visibilitychange", sync);
     media.addEventListener("change", onMotion);
-    element.addEventListener("pointermove", move);
-    element.addEventListener("pointerleave", leave);
+    interactionArea.addEventListener("pointermove", move, { passive: true });
+    interactionArea.addEventListener("pointerleave", leave);
     onMotion();
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -214,8 +221,8 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", sync);
       media.removeEventListener("change", onMotion);
-      element.removeEventListener("pointermove", move);
-      element.removeEventListener("pointerleave", leave);
+      interactionArea.removeEventListener("pointermove", move);
+      interactionArea.removeEventListener("pointerleave", leave);
       syncRef.current = () => {};
     };
   }, []);
@@ -231,7 +238,7 @@ export function NeuralCore({ children }: { children: ReactNode }) {
       <div className="diagram-label" aria-hidden="true">FIG. 01 — NEURAL CORE</div>
       <div ref={host} aria-hidden="true" style={{ position: "relative", width: "100%" }}>
         <div style={{ visibility: ready ? "hidden" : "visible" }}>{children}</div>
-        <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, pointerEvents: "none" }} />
+        <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }} />
       </div>
       <div className="diagram-foot" aria-hidden="true"><span>INPUT / CURIOSITY</span><span>OUTPUT / KNOWLEDGE</span></div>
       <button type="button" onClick={toggle}

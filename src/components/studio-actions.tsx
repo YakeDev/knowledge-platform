@@ -1,4 +1,5 @@
 "use client";
+import { Ellipsis, Pencil, Eye, Archive, TriangleAlert } from "lucide-react";
 import {useEffect,useRef,useState,type KeyboardEvent} from "react";
 
 export type ArticleAction="edit"|"preview"|"archive";
@@ -30,13 +31,13 @@ export function ArticleActions({slug,disabled,onAction}:{slug:string;disabled:bo
   e.preventDefault();buttons[next]?.focus();
  }
  const actions:[ArticleAction,string][]=[["edit","Modifier"],["preview","Prévisualiser"],["archive","Préparer l’archivage"]];
- return <div className="studio-action-root" ref={root}><button type="button" ref={trigger} className="studio-more" disabled={disabled} aria-label={"Actions pour "+slug} aria-haspopup="menu" aria-expanded={open} onClick={()=>open?close():show()} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();show(e.key==="ArrowUp");}}}><span aria-hidden="true">•••</span></button>{open&&<div ref={menu} role="menu" aria-label={"Actions pour "+slug} className="studio-context-menu" onKeyDown={keyboard}>{actions.map(([action,label])=><button role="menuitem" tabIndex={-1} type="button" key={action} className={action==="archive"?"studio-archive-action":undefined} onClick={()=>{close();onAction(action);}}>{label}</button>)}</div>}</div>;
+ return <div className="studio-action-root" ref={root}><button type="button" ref={trigger} className="studio-more" disabled={disabled} aria-label={"Actions pour "+slug} aria-haspopup="menu" aria-expanded={open} onClick={()=>open?close():show()} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();show(e.key==="ArrowUp");}}}><Ellipsis size={20} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/></button>{open&&<div ref={menu} role="menu" aria-label={"Actions pour "+slug} className="studio-context-menu" onKeyDown={keyboard}>{actions.map(([action,label])=><button role="menuitem" tabIndex={-1} type="button" key={action} className={action==="archive"?"studio-archive-action":undefined} onClick={()=>{close();onAction(action);}}>{action==="edit"?<Pencil size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/>:action==="preview"?<Eye size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/>:<Archive size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/>} {label}</button>)}</div>}</div>;
 }
 
 export function UnsavedDialog({onCancel,onDiscard}:{onCancel:()=>void;onDiscard:()=>void}){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const dialog=ref.current;if(dialog&&!dialog.open)dialog.showModal();return()=>{if(dialog?.open)dialog.close();};},[]);
  return <dialog ref={ref} className="studio-dialog" aria-labelledby="studio-dialog-title" aria-describedby="studio-dialog-description" onCancel={e=>{e.preventDefault();onCancel();}} onClick={e=>{if(e.target===e.currentTarget)onCancel();}}>
- <div className="studio-dialog-inner"><div className="eyebrow">EDITORIAL / MODIFICATIONS LOCALES</div><h2 id="studio-dialog-title">Modifications non enregistrées</h2><p id="studio-dialog-description">Changer d’article maintenant abandonnera les modifications qui n’ont pas été soumises. Tu peux revenir à l’éditeur pour les conserver.</p><div className="studio-dialog-actions"><button type="button" className="secondary-button" autoFocus onClick={onCancel}>Continuer l’édition</button><button type="button" className="studio-discard" onClick={onDiscard}>Abandonner les modifications</button></div></div>
+ <div className="studio-dialog-inner"><div className="eyebrow">EDITORIAL / MODIFICATIONS LOCALES</div><h2 id="studio-dialog-title"><TriangleAlert size={22} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/> Modifications non enregistrées</h2><p id="studio-dialog-description">Changer d’article maintenant abandonnera les modifications qui n’ont pas été soumises. Tu peux revenir à l’éditeur pour les conserver.</p><div className="studio-dialog-actions"><button type="button" className="secondary-button" autoFocus onClick={onCancel}>Continuer l’édition</button><button type="button" className="studio-discard" onClick={onDiscard}>Abandonner les modifications</button></div></div>
  </dialog>;
 }

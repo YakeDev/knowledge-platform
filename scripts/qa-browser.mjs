@@ -64,6 +64,40 @@ try{
  await page.goto(base+"/graph");
  await page.getByRole("button",{name:"Agrandir le zoom"}).click();
  assert.ok(await page.getByRole("button",{name:"Réinitialiser le zoom"}).getByText("125%").count());
+ // Explicitly exercise the mobile navigation instead of checking layout alone.
+ for(const width of [320,390,768]){
+  await page.setViewportSize({width,height:844});
+  await page.goto(base+"/");
+  const toggle=page.locator(".mobile-nav-toggle"),nav=page.locator("#primary-navigation");
+  assert.ok(await toggle.isVisible());
+  assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+  assert.equal(await nav.isVisible(),false);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+  assert.ok(await nav.isVisible());
+  assert.equal(await nav.getByRole("link").count(),6);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.addScriptTag({content:axe});
+  for(const theme of ["dark","light"]){
+   await page.evaluate(t=>{document.documentElement.dataset.theme=t;},theme);
+   const audit=await page.evaluate(async()=>await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
+   assert.deepEqual(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
+  }
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("href"),"/library");
+  await page.keyboard.press("Escape");
+  assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+  assert.ok(await toggle.evaluate(el=>document.activeElement===el));
+  await toggle.click();
+  await nav.getByRole("link",{name:"Bibliothèque"}).click();
+  await page.waitForURL("**/library");
+  assert.equal(await nav.isVisible(),false);
+  assert.equal(await nav.locator('a[href="/library"]').getAttribute("aria-current"),"page");
+  await page.setViewportSize({width:1440,height:900});
+  assert.equal(await toggle.isVisible(),false);
+  assert.ok(await nav.isVisible());
+ }
  await page.close();
 }catch(e){failures.push({functional:String(e)});}finally{await browser.close();await writeFile("qa-results/browser.json",JSON.stringify({base,results,failures},null,2));}
 console.log(JSON.stringify({checks:results.length,failures},null,2));if(failures.length)process.exitCode=1;

@@ -28,3 +28,10 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);
 
 /* Keep the focus ring inside the clipped code container. */
 .prose .code-block pre:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+/* Compact navigation disclosure on phones and tablets. Desktop links remain visible. */
+.mobile-nav-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;padding:0;border:1px solid var(--control);border-radius:7px;color:var(--fg);background:transparent}
+.mobile-nav-toggle:hover,.mobile-nav-toggle[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+.header-inner .primary-navigation a[aria-current=page]{color:var(--accent)}
+@media(min-width:1024px){.header-inner{flex-wrap:nowrap;gap:clamp(16px,2.4vw,40px)}.header-inner .primary-navigation{display:flex;flex-wrap:nowrap;gap:clamp(12px,1.5vw,24px)}.header-inner .theme-button{margin-left:0}}
+@media(max-width:1023px){.header-inner{min-height:68px;gap:10px;flex-wrap:wrap;padding:12px 0}.mobile-nav-toggle{display:inline-flex;margin-left:auto}.header-inner .theme-button{margin-left:0}.header-inner .primary-navigation{display:none;flex-basis:100%;order:3;margin:0;padding:8px 0 0;border-top:1px solid var(--line)}.header-inner .primary-navigation[data-open=true]{display:flex;flex-direction:column;align-items:stretch;gap:2px}.header-inner .primary-navigation a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:5px;font-size:14px}.header-inner .primary-navigation a:hover,.header-inner .primary-navigation a[aria-current=page]{background:var(--surface)}}

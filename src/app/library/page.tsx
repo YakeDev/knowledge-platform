@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import {MotionCounter} from "@/components/motion-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/library";
@@ -32,7 +33,7 @@ export default async function LibraryPage({searchParams}: Props) {
       </div>
       <div className="search-actions"><button className="primary-button" type="submit">Rechercher <Search size={16} strokeWidth={1.8} aria-hidden="true" className="ui-icon"/></button>{active && <Link className="text-link" href="/library">Effacer les filtres</Link>}<span className="eyebrow">RECHERCHE INTÉGRALE</span></div>
     </form>
-    <p className="eyebrow result-count">{matches.length} publication{matches.length === 1 ? "" : "s"}</p>
+    <p className="eyebrow result-count"><MotionCounter value={matches.length}/> publication{matches.length === 1 ? "" : "s"}</p>
     {matches.length ? <div className="articles-grid">{matches.map(({body,...article})=><ArticleCard key={article.slug} article={article}/>)}</div> : <div className="empty"><span className="eyebrow">INDEX / {articles.length ? "AUCUN RÉSULTAT" : "EN CONSTRUCTION"}</span><h2>{articles.length ? "Aucune publication ne correspond." : "La bibliothèque prend forme."}</h2><p>{articles.length ? "Modifiez vos filtres ou votre recherche." : "Les premières publications apparaîtront ici après leur validation éditoriale."}</p>{articles.length > 0 && <Link className="secondary-button" href="/library">Réinitialiser les filtres</Link>}</div>}
   </section>;
 }

@@ -64,6 +64,16 @@ try{
  await page.goto(base+"/graph");
  await page.getByRole("button",{name:"Agrandir le zoom"}).click();
  assert.ok(await page.getByRole("button",{name:"Réinitialiser le zoom"}).getByText("125%").count());
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+"/");
+ const burger=page.locator(".nav-toggle");
+ await burger.click();
+ assert.equal(await burger.getAttribute("aria-expanded"),"true");
+ await page.keyboard.press("Escape");
+ assert.equal(await burger.getAttribute("aria-expanded"),"false");
+ await page.goto(base+"/articles/recherche-binaire");
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight/2));
+ await page.waitForFunction(()=>Number(document.querySelector(".reading-motion")?.style.getPropertyValue("--reading-progress"))>0);
  await page.close();
 
  // Observe the actual canvas projection, not just pointer events.

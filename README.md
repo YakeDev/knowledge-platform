@@ -24,6 +24,7 @@ Définir `SITE_URL` sur l'origine publique HTTPS pour les métadonnées, le site
 ## Documentation
 
 - [Direction artistique](docs/design/identity.md)
+- [Motion Design System](docs/design/motion.md)
 - [Architecture](docs/architecture.md)
 - [Flux éditorial](docs/editorial/workflow.md)
 - [Knowledge Graph](docs/knowledge-graph.md)

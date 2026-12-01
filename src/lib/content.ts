@@ -1,0 +1,41 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { topics, levels, type ArticleMeta, type Topic, type Level } from "./topics";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import { toString } from "mdast-util-to-string";
+import GithubSlugger from "github-slugger";
+
+export type Article = ArticleMeta & { body: string };
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const root = path.join(process.cwd(), "content", "articles");
+export function parseArticle(slug: string, source: string): Article | null {
+  if (!slugPattern.test(slug)) throw new Error("Invalid article slug: " + slug);
+  const { data, content } = matter(source);
+  if (data.status === "draft" || data.status === "archived") return null;
+  if (data.status !== "published") throw new Error(slug + ": explicit status required");
+  const date = data.date instanceof Date ? data.date.toISOString().slice(0,10) : data.date;
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date) throw new Error(slug + ": invalid date");
+  if (typeof data.title !== "string" || !data.title.trim() || typeof data.description !== "string" || !data.description.trim() || !content.trim()) throw new Error(slug + ": missing text");
+  if (!topics.some(t => t.id === data.topic) || !levels.some(l => l === data.level)) throw new Error(slug + ": invalid topic or level");
+  if (!Array.isArray(data.tags) || !data.tags.every((t: unknown) => typeof t === "string" && t.trim().length > 0)) throw new Error(slug + ": invalid tags");
+  const body = content.trim();
+  return { slug, title: data.title, description: data.description, date, topic: data.topic as Topic, level: data.level as Level, tags: [...new Set<string>(data.tags)], minutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 220)), body };
+}
+export function getArticles(directory = root): Article[] {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).filter(e => e.isFile() && e.name.endsWith(".md")).map(e => parseArticle(e.name.slice(0,-3), fs.readFileSync(path.join(directory,e.name), "utf8"))).filter((a): a is Article => a !== null).sort((a,b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+export function getArticle(slug: string) { return slugPattern.test(slug) ? getArticles().find(a => a.slug === slug) : undefined; }
+export function getMetadata(): ArticleMeta[] { return getArticles().map(({ body, ...meta }) => meta); }
+export function getHeadings(body: string) {
+  const slugger = new GithubSlugger();
+  return unified().use(remarkParse).use(remarkGfm).parse(body).children.flatMap(n => {
+    if (n.type !== "heading") return [];
+    const text = toString(n);
+    const id = slugger.slug(text);
+    return n.depth === 2 || n.depth === 3 ? [{ id, text, depth: n.depth }] : [];
+  });
+}

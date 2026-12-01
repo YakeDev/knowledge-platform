@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-mono/400.css";
+import "./globals.css";
+import { ThemeToggle } from "@/components/theme";
+import { site, siteUrl } from "@/lib/site";
+const base = siteUrl();
+export const metadata: Metadata = {
+  title: { default: "YAKEDEV — Understand. Build. Explore. Research.", template: "%s | YAKEDEV" },
+  description: site.description,
+  ...(base ? { metadataBase: new URL(base), alternates: { types: { "application/rss+xml": "/rss.xml" } } } : {}),
+  openGraph: { type: "website", siteName: site.name, locale: "fr_FR" },
+};
+export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
+  return <html lang="fr" data-theme="dark" suppressHydrationWarning><body>
+    <script dangerouslySetInnerHTML={{__html:'try{if(localStorage.getItem("yakedev-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}'}}/>
+    <a className="skip-link" href="#main">Aller au contenu</a>
+    <header className="site-header"><div className="shell header-inner">
+      <Link className="brand" href="/" aria-label="YAKEDEV, accueil">YAKEDEV<span>.</span></Link>
+      <nav aria-label="Navigation principale"><Link href="/library">Bibliothèque</Link><Link href="/#explorer">Thématiques</Link><Link href="/about">À propos</Link></nav>
+      <ThemeToggle/>
+    </div></header>
+    <main id="main" className="shell">{children}</main>
+    <footer className="shell footer"><div><Link className="brand" href="/">YAKEDEV<span>.</span></Link><p>Understand. Build. Explore. Research.</p></div><div className="footer-links"><Link href="/about">À propos</Link><a href="https://github.com/YakeDev/knowledge-platform" rel="noopener noreferrer">GitHub ↗</a>{base && <a href="/rss.xml">RSS ↗</a>}</div></footer>
+  </body></html>;
+}

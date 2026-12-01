@@ -1,0 +1,1 @@
+Dossier des articles Markdown. Voir docs/editorial/workflow.md. Aucun article fictif n'est fourni.

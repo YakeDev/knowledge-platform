@@ -47,7 +47,7 @@ try{
  await page.reload();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
  await page.goto(base+"/articles/recherche-binaire");
  assert.ok(await page.getByText("Sources et transparence",{exact:true}).isVisible());
- assert.ok(await page.getByText("CC BY-NC-SA 4.0",{exact:true}).isVisible());
+ assert.ok(await page.getByRole("link",{name:/^CC BY-NC-SA 4\.0/}).isVisible());
  await page.setViewportSize({width:320,height:740});
  const scrollable=page.locator(".code-block pre").filter({visible:true});
  let testedScroll=false;

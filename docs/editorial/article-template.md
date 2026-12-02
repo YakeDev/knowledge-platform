@@ -18,7 +18,7 @@ sources:
 ---
 ```
 
-Le lien d'exemple doit être remplacé par une source réelle. Pour un article publié, le champ license doit contenir une licence explicitement autorisée. Ne jamais ajouter un contenu privé au dépôt public.
+Le lien d'exemple doit être remplacé par une source réelle. Pour un article publié, le champ license doit contenir une licence explicitement autorisée et `publishedAt` doit indiquer l’heure de publication au format UTC ISO 8601 (ex. `2026-12-02T15:30:00Z`). Ne jamais ajouter un contenu privé au dépôt public.
 
 ## Liste de contrôle
 

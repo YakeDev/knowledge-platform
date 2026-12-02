@@ -18,6 +18,7 @@ export function createSource(slug:string,fields:unknown,previous?:string){
  // Preserve structured metadata not exposed in the article editor, notably research.
  const data=previous?{...readFrontmatter(previous).data}:{};
  Object.assign(data,{title:str("title",240).trim(),description:str("description",1000).trim(),date:str("date",10),topic:str("topic",100),level:str("level",100),tags:list(str("tags",3000)),concepts:list(str("concepts",3000)),status:str("status",20),aiAssisted:f.aiAssisted,sources:list(str("sources",12000))});
+ if(data.status==="published"&&!data.publishedAt)data.publishedAt=new Date().toISOString();
  const license=str("license",100);
  if(license)data.license=license;else delete data.license;
  if(license&&!["CC-BY-NC-SA-4.0","All-Rights-Reserved"].includes(license))throw new Error("Licence invalide.");

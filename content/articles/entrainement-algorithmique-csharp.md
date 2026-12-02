@@ -21,6 +21,7 @@ sources:
   - https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice
   - https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages
   - https://adventofcode.com/about
+  - https://learn.microsoft.com/fr-fr/dotnet/api/system.collections.generic.hashset-1.add?view=net-10.0
 ---
 Il existe un moment, dans l'apprentissage de la programmation, où les tutoriels cessent de suffire. On sait déclarer des variables, écrire une boucle, manipuler un tableau. Pourtant, devant un problème inconnu et un éditeur vide, on ne sait pas toujours par où commencer.
 
@@ -161,9 +162,9 @@ static int? FirstRepeatedValue(int[] values)
 }
 ```
 
-La méthode Add indique si la valeur a effectivement été ajoutée. Un retour false signale qu'elle était déjà présente.
+La méthode Add indique si la valeur a effectivement été ajoutée. Un retour false signale qu'elle était déjà présente [12].
 
-Sous les hypothèses usuelles de fonctionnement d'une table de hachage, cette approche effectue un parcours en temps attendu O(n), avec un espace auxiliaire O(n) dans le pire cas. Ce n'est pas une garantie universelle de temps constant pour chaque insertion.
+Sous les hypothèses usuelles de fonctionnement d'une table de hachage, cette approche effectue un parcours en temps attendu O(n), avec un espace auxiliaire O(n) dans le pire cas. Le redimensionnement de la collection et les collisions de hachage empêchent de garantir un temps constant pour chaque insertion.
 
 L'exemple illustre un apprentissage qui dépasse la syntaxe : choisir une structure de données en fonction de l'opération à effectuer.
 
@@ -221,3 +222,5 @@ Les liens suivants correspondent aux sources officielles consultées pour docume
 [10] LeetCode — environnements des langages.
 
 [11] Advent of Code — présentation et règles d'utilisation.
+
+[12] Microsoft Learn — documentation de `HashSet<T>.Add`.

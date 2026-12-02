@@ -145,7 +145,7 @@ Le mot « première » est essentiel. Dans le premier tableau, 4 apparaît avant
 
 Une première approche consiste à comparer chaque élément à ceux déjà parcourus. Elle peut nécessiter un nombre quadratique de comparaisons dans le pire cas.
 
-Une autre consiste à conserver l'ensemble des valeurs rencontrées. En C#, un HashSet<int> offre une abstraction adaptée à ce besoin :
+Une autre consiste à conserver l'ensemble des valeurs rencontrées. En C#, un `HashSet<int>` offre une abstraction adaptée à ce besoin :
 
 ```csharp
 static int? FirstRepeatedValue(int[] values)
@@ -162,7 +162,7 @@ static int? FirstRepeatedValue(int[] values)
 }
 ```
 
-La méthode Add indique si la valeur a effectivement été ajoutée. Un retour false signale qu'elle était déjà présente [12].
+La méthode `Add` indique si la valeur a effectivement été ajoutée. Un retour `false` signale qu'elle était déjà présente [12].
 
 Sous les hypothèses usuelles de fonctionnement d'une table de hachage, cette approche effectue un parcours en temps attendu O(n), avec un espace auxiliaire O(n) dans le pire cas. Le redimensionnement de la collection et les collisions de hachage empêchent de garantir un temps constant pour chaque insertion.
 

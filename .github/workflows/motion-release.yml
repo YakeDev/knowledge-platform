@@ -1,0 +1,49 @@
+name: Publish Motion v1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['package.json', 'CHANGELOG.md', '.github/workflows/motion-release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: motion-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node -e "if(require('./package.json').version!=='1.1.0'||require('./package-lock.json').version!=='1.1.0')process.exit(1)"
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=low
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run content:check
+      - run: npm run build
+        env:
+          SITE_URL: https://yakedev.vercel.app
+          NEXT_TELEMETRY_DISABLED: '1'
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Publish exact verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d | awk '/^## \[1\.1\.0\]/{p=1;next} /^## \[/{if(p)exit} p' > "$RUNNER_TEMP/release-notes.md"
+          test -s "$RUNNER_TEMP/release-notes.md"
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.1.0" >/dev/null 2>&1; then echo 'Existing tag requires manual verification'; exit 1; fi
+          gh release create v1.1.0 --target "$GITHUB_SHA" --title "YAKEDEV v1.1.0 — Motion" --notes-file "$RUNNER_TEMP/release-notes.md" --latest

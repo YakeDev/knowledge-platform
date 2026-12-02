@@ -6,6 +6,12 @@ const revealSelector=".section-heading, .topics-grid > *, .explore-grid > *, .ar
 export function MotionSystem(){
  const path=usePathname();
  useEffect(()=>{
+  const header=document.querySelector<HTMLElement>(".site-header");if(!header)return;
+  const update=()=>{header.dataset.scrolled=String(window.scrollY>8);};
+  update();window.addEventListener("scroll",update,{passive:true});
+  return()=>{window.removeEventListener("scroll",update);delete header.dataset.scrolled;};
+ },[]);
+ useEffect(()=>{
   const media=matchMedia("(prefers-reduced-motion: reduce)");
   const main=document.getElementById("main");
   if(!main)return;
@@ -88,11 +94,13 @@ export function ReadingMotion(){
   function update(){
    frame=0;
    const rect=article!.getBoundingClientRect();
-   const range=Math.max(1,rect.height-innerHeight+48);
-   const progress=Math.max(0,Math.min(1,(48-rect.top)/range));
+   const headerBottom=document.querySelector(".site-header")?.getBoundingClientRect().bottom??0;
+   const top=Math.max(0,headerBottom)+16;
+   const range=Math.max(1,rect.height-innerHeight+top);
+   const progress=Math.max(0,Math.min(1,(top-rect.top)/range));
    bar.current?.style.setProperty("--reading-progress",String(progress));
    let active="";
-   for(const heading of headings){if(heading.getBoundingClientRect().top<=140)active=heading.id;else break;}
+   for(const heading of headings){if(heading.getBoundingClientRect().top<=top+48)active=heading.id;else break;}
    if(active!==previous){previous=active;for(const link of links){
     let id=link.hash.slice(1);try{id=decodeURIComponent(id);}catch{}
     if(id===active&&active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");

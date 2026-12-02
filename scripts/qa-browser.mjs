@@ -2,7 +2,7 @@ import {chromium} from "playwright";
 import {readFile,writeFile,mkdir} from "node:fs/promises";
 import assert from "node:assert/strict";
 const base=process.env.QA_URL??"http://127.0.0.1:3000";
-const paths=["/","/library","/graph","/paths","/lab","/resources","/about","/articles/recherche-binaire","/studio"];
+const paths=["/","/library","/graph","/paths","/lab","/resources","/about","/articles/recherche-binaire","/articles/entrainement-algorithmique-csharp","/studio"];
 const sizes=[{name:"mobile-small",width:320,height:740},{name:"mobile",width:390,height:844},{name:"tablet",width:768,height:1024},{name:"desktop",width:1440,height:900}];
 const browser=await chromium.launch({headless:true});
 const axe=await readFile("node_modules/axe-core/axe.min.js","utf8");
@@ -19,6 +19,8 @@ try{
     await page.evaluate(()=>document.fonts.ready);
     const meta=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,title:document.title,h1:document.querySelectorAll("h1").length,description:document.querySelector('meta[name="description"]')?.getAttribute("content"),lang:document.documentElement.lang,canonical:document.querySelector('link[rel="canonical"]')?.getAttribute("href")}));
     assert.ok(meta.width<=meta.viewport+1,"Horizontal overflow: "+JSON.stringify(meta));
+    const badLinks=await page.evaluate(()=>Array.from(document.querySelectorAll("a[href]")).filter(a=>/^https?:$/.test(a.protocol)&&a.origin!==location.origin&&a.origin!=="https://yakedev.vercel.app"&&(a.target!=="_blank"||!a.relList.contains("noopener")||!a.relList.contains("noreferrer"))).map(a=>a.href));
+    assert.deepEqual(badLinks,[],"External links must open safely in a new tab");
     assert.equal(meta.h1,1);assert.equal(meta.lang,"fr");assert.ok(meta.title);assert.ok(meta.description);
     await page.addScriptTag({content:axe});
     for(const theme of ["dark","light"]){
@@ -45,7 +47,7 @@ try{
  await page.reload();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
  await page.goto(base+"/articles/recherche-binaire");
  assert.ok(await page.getByText("Sources et transparence",{exact:true}).isVisible());
- assert.ok(await page.getByText("CC BY-NC-SA 4.0",{exact:true}).isVisible());
+ assert.ok(await page.getByRole("link",{name:/^CC BY-NC-SA 4\.0/}).isVisible());
  await page.setViewportSize({width:320,height:740});
  const scrollable=page.locator(".code-block pre").filter({visible:true});
  let testedScroll=false;
@@ -74,6 +76,18 @@ try{
  await page.goto(base+"/articles/recherche-binaire");
  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight/2));
  await page.waitForFunction(()=>Number(document.querySelector(".reading-motion")?.style.getPropertyValue("--reading-progress"))>0);
+ for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+  await page.setViewportSize(viewport);
+  await page.goto(base+"/articles/entrainement-algorithmique-csharp");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const external=page.locator(".prose a[href^=\"https://\"]").first();
+  assert.equal(await external.getAttribute("target"),"_blank");
+  const internal=page.locator(".prose a[href=\"/articles/recherche-binaire\"]");
+  assert.equal(await internal.getAttribute("target"),null);
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight/3));
+  await page.waitForFunction(()=>scrollY>100&&Math.abs(document.querySelector(".site-header").getBoundingClientRect().top)<2);
+  const toc=page.locator(".toc");if(viewport.width>960)assert.ok(await toc.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom));
+ }
  await page.close();
 
  // Observe the actual canvas projection, not just pointer events.

@@ -16,6 +16,7 @@ concepts:
   - binary-search
   - data-structures
 status: published
+publishedAt: "2026-12-01T18:57:27Z"
 aiAssisted: true
 sources:
   - 'https://xlinux.nist.gov/dads/HTML/binarySearch.html'

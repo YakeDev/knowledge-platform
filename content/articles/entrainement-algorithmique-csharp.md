@@ -7,6 +7,7 @@ level: Fondamental
 tags: [CSharp, algorithmique, structures de données, apprentissage, challenges, CTF]
 concepts: [programming, algorithms, data-structures]
 status: published
+publishedAt: "2026-12-02T05:02:34Z"
 aiAssisted: true
 license: All-Rights-Reserved
 sources:

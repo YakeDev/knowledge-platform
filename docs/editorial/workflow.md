@@ -22,7 +22,7 @@ sources:
 ---
 ```
 
-Puis le texte, avec titres de niveau 2 et 3, références et note d'assistance IA lorsque pertinente. Les sujets autorisés sont définis dans src/lib/topics.ts. Les statuts draft et archived sont exclus du catalogue, mais leurs fichiers restent publics sur GitHub. Les informations non destinées au public doivent rester hors de ce dépôt. Le statut published est nécessaire pour afficher un article.
+Puis le texte, avec titres de niveau 2 et 3, références et note d'assistance IA lorsque pertinente. Les sujets autorisés sont définis dans src/lib/topics.ts. Les statuts draft et archived sont exclus du catalogue, mais leurs fichiers restent publics sur GitHub. Les informations non destinées au public doivent rester hors de ce dépôt. Le statut published est nécessaire pour afficher un article. Toute publication doit aussi comporter `publishedAt` : un horodatage UTC ISO 8601 (ex. `2026-12-02T15:30:00Z`). Le Studio le renseigne lors de la première proposition de publication et le conserve lors des révisions. Pour une publication manuelle, renseigner cet horodatage explicitement. Le catalogue et les dernières publications sont classés par date décroissante, puis par heure de publication décroissante à date égale ; les recherches textuelles conservent leur classement par pertinence.
 
 Les identifiants optionnels `concepts` relient un article aux concepts contrôlés de `src/lib/knowledge.ts`. Vérifier que le contenu traite réellement chaque concept indiqué. Un nouveau concept ou lien pédagogique doit être validé éditorialement ; les prérequis conseillés ne doivent pas former de cycles.
 

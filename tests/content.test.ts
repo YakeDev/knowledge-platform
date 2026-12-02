@@ -7,3 +7,5 @@ test("drafts and archives are excluded",()=>{assert.equal(parseArticle("test",fi
 test("invalid paths and dates are rejected",()=>{assert.throws(()=>parseArticle("../secret",fixture()));assert.throws(()=>parseArticle("test",fixture("published","2026-02-30")));});
 test("status must be explicit",()=>assert.throws(()=>parseArticle("test",fixture("unknown"))));
 test("duplicate headings get unique anchors",()=>assert.deepEqual(getHeadings("## Test\n\n### Test").map(h=>h.id),["section-test","section-test-1"]));
+
+test("publication timestamp is normalized and validated",()=>{const source=fixture().replace("status: published","status: published\npublishedAt: \"2026-12-01T09:00:00Z\"");assert.equal(parseArticle("test",source)?.publishedAt,"2026-12-01T09:00:00.000Z");assert.throws(()=>parseArticle("test",source.replace("09:00:00","25:00:00")));});

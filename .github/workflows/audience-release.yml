@@ -1,12 +1,12 @@
-name: Publish Motion v1.1.0
+name: Publish Audience Analytics v1.2.0
 on:
   push:
     branches: [main]
-    paths: ['package.json', 'CHANGELOG.md', '.github/workflows/motion-release.yml']
+    paths: ['package.json', 'CHANGELOG.md', '.github/workflows/audience-release.yml']
 permissions:
   contents: read
 concurrency:
-  group: motion-release
+  group: audience-release
   cancel-in-progress: false
 jobs:
   verify:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: node -e "if(require('./package.json').version!=='1.1.0'||require('./package-lock.json').version!=='1.1.0')process.exit(1)"
+      - run: node -e "if(require('./package.json').version!=='1.2.0'||require('./package-lock.json').version!=='1.2.0')process.exit(1)"
       - run: npm ci --no-audit --no-fund
       - run: npm audit --audit-level=low
       - run: npm run typecheck
@@ -42,8 +42,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if gh release view v1.1.0 >/dev/null 2>&1; then exit 0; fi
-          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d | awk '/^## \[1\.1\.0\]/{p=1;next} /^## \[/{if(p)exit} p' > "$RUNNER_TEMP/release-notes.md"
+          if gh release view v1.2.0 >/dev/null 2>&1; then exit 0; fi
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d | awk '/^## \[1\.2\.0\]/{p=1;next} /^## \[/{if(p)exit} p' > "$RUNNER_TEMP/release-notes.md"
           test -s "$RUNNER_TEMP/release-notes.md"
-          if gh api "repos/$GH_REPO/git/ref/tags/v1.1.0" >/dev/null 2>&1; then echo 'Existing tag requires manual verification'; exit 1; fi
-          gh release create v1.1.0 --target "$GITHUB_SHA" --title "YAKEDEV v1.1.0 — Motion" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.2.0" >/dev/null 2>&1; then echo 'Existing tag requires manual verification'; exit 1; fi
+          gh release create v1.2.0 --target "$GITHUB_SHA" --title "YAKEDEV v1.2.0 — Audience Analytics" --notes-file "$RUNNER_TEMP/release-notes.md" --latest

@@ -2,6 +2,26 @@
 
 Toutes les modifications notables de YAKEDEV sont documentées ici. Le projet adopte le versionnement sémantique (SemVer).
 
+## [1.2.0] — Audience Analytics — 2026-12-04
+
+### Nouveautés
+- Vercel Web Analytics sur les pages publiques de production : visiteurs, pages vues, pays, sources de trafic et appareils, sous réserve des données collectées par le fournisseur.
+- Accès au tableau de bord Vercel depuis le Studio authentifié.
+- Exclusion des routes Studio et API ; suppression des paramètres et fragments des URL envoyées.
+- Notice de confidentialité, guide d'administration et tests unitaires du filtrage.
+- Correction de synchronisation du test de réduction des animations Neural Core.
+- Publications et améliorations éditoriales intégrées depuis la version 1.1.0.
+
+### Validation
+- PR #22 : Quality checks et Release audit réussis (runs 47271036673 et 47271036682).
+- Déploiement de production du commit d'intégration 5058eba READY ; script Analytics accessible (HTTP 200).
+- Lighthouse avant déploiement Analytics : performance mobile accueil 83, bibliothèque 99, article 98 ; desktop 100 pour les trois pages. Accessibilité bibliothèque 98, autres pages 100 ; bonnes pratiques et SEO 100. Mesures de laboratoire, pas des garanties terrain.
+
+### Limites
+- Activation Hobby confirmée par le propriétaire ; réception des premiers événements dans le tableau de bord à vérifier. Le filtrage des robots et la mesure des visiteurs restent approximatifs.
+- Le Studio fournit un lien vers Vercel, pas un tableau de bord de statistiques embarqué.
+- Aucun abonnement supplémentaire ni base de données dédiée.
+
 ## [1.1.0] — Motion — 2026-12-02
 
 ### Nouveautés

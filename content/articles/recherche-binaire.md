@@ -4,6 +4,7 @@ description: >-
   Pourquoi l'ordre des données change le coût d'une recherche, comment
   fonctionne la dichotomie et comment reconnaître les problèmes qui s'y prêtent.
 date: '2026-12-01'
+publishedAt: "2026-12-01T18:57:27Z"
 topic: computer-science
 level: Fondamental
 tags:

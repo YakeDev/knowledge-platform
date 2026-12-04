@@ -2,6 +2,7 @@
 title: "Apprendre à programmer comme un hacker : six plateformes pour développer sa pensée algorithmique"
 description: "Six terrains d'entraînement compatibles avec C#, du premier exercice aux problèmes algorithmiques complexes, et une méthode pour transformer chaque défi en apprentissage durable."
 date: "2026-12-02"
+publishedAt: "2026-12-02T05:02:34Z"
 topic: software-engineering
 level: Fondamental
 tags: [CSharp, algorithmique, structures de données, apprentissage, challenges, CTF]

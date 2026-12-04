@@ -10,6 +10,7 @@ Toutes les modifications notables de YAKEDEV sont documentées ici. Le projet ad
 - Exclusion des routes Studio et API ; suppression des paramètres et fragments des URL envoyées.
 - Notice de confidentialité, guide d'administration et tests unitaires du filtrage.
 - Correction de synchronisation du test de réduction des animations Neural Core.
+- Tri des publications par instant de publication UTC, y compris les articles du même jour ; métadonnées historiques vérifiées dans les PR #11, #18 et #20, tests de non-régression accueil, bibliothèque et RSS.
 - Publications et améliorations éditoriales intégrées depuis la version 1.1.0.
 
 ### Validation

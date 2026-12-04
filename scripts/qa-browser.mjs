@@ -37,6 +37,16 @@ try{
   await page.close();
  }
  const page=await browser.newPage();
+ const expectedOrder=["/articles/logique-booleenne-additionneurs","/articles/entrainement-algorithmique-csharp","/articles/recherche-binaire"];
+ for(const route of ["/","/library","/library?level=Fondamental"]){
+  await page.goto(base+route);
+  const links=await page.locator("a.article-card").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
+  if(route==="/"){const known=links.filter(h=>expectedOrder.includes(h));assert.deepEqual(known,expectedOrder.filter(h=>known.includes(h)));}
+  else {assert.deepEqual(links.filter(h=>expectedOrder.includes(h)),expectedOrder);}
+ }
+ const rss=await page.request.get(base+"/rss.xml");
+ assert.ok(rss.ok());const xml=await rss.text();
+ assert.ok(xml.indexOf(expectedOrder[0])>=0 && xml.indexOf(expectedOrder[0])<xml.indexOf(expectedOrder[1]) && xml.indexOf(expectedOrder[1])<xml.indexOf(expectedOrder[2]),"RSS should follow publication order");
  await page.goto(base+"/library?q=binaire");
  assert.ok(await page.locator('a[href="/articles/recherche-binaire"]').count());
  await page.goto(base+"/");

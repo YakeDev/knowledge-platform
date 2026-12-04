@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import {readFrontmatter} from "../src/lib/frontmatter";
 import {inspectEditorial} from "../src/lib/editorial";
 const root=path.join(process.cwd(),"content","articles");
 let errors=0;
@@ -8,7 +9,9 @@ const entries=fs.readdirSync(root,{withFileTypes:true}).filter(e=>e.isFile()&&e.
 for(const file of entries){
  const slug=file.name.slice(0,-3);
  try{
-  const result=inspectEditorial(slug,fs.readFileSync(path.join(root,file.name),"utf8"));
+  const source=fs.readFileSync(path.join(root,file.name),"utf8");
+  const result=inspectEditorial(slug,source);
+  if(result.status==="published" && readFrontmatter(source).data.publishedAt===undefined)throw new Error("Published articles require publishedAt (UTC timestamp)");
   const title=result.title.normalize("NFKC").trim().toLowerCase();
   if(titles.has(title))throw new Error("Duplicate title: "+titles.get(title));
   titles.set(title,slug);

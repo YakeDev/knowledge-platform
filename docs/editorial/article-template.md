@@ -18,6 +18,8 @@ sources:
 ---
 ```
 
+Avant de passer au statut published, ajouter `publishedAt` (instant ISO 8601 UTC de publication ou de proposition, par exemple `2026-12-04T06:00:00Z` uniquement à titre de format). Le Studio le renseigne automatiquement. Conserver cet instant lors des corrections ultérieures.
+
 Le lien d'exemple doit être remplacé par une source réelle. Pour un article publié, le champ license doit contenir une licence explicitement autorisée. Ne jamais ajouter un contenu privé au dépôt public.
 
 ## Liste de contrôle

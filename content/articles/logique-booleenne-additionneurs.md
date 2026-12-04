@@ -2,6 +2,7 @@
 title: "Comment un ordinateur additionne : des bits aux portes logiques"
 description: "Comprendre la représentation binaire, l'algèbre de Boole, les lois de De Morgan et la construction d'un additionneur, avec des exercices et des ressources pour pratiquer."
 date: "2026-12-02"
+publishedAt: "2026-12-02T16:43:25Z"
 topic: computer-science
 level: Fondamental
 tags: [binaire, logique booléenne, portes logiques, architecture, CSharp]

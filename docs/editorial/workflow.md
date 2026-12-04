@@ -55,3 +55,7 @@ Pour un travail de recherche ou d'expérimentation, utiliser la fiche optionnell
 ## Editorial Studio
 
 Le nouvel éditeur intégré reste désactivé jusqu'à configuration d'une GitHub App privée. Voir [activation et limitations](studio.md). Les modifications sont proposées dans une PR ; GitHub reste la source de vérité et l'étape de fusion demeure distincte de la rédaction.
+
+## Ordre des publications
+
+Les listes publiques et le RSS sont triés par `publishedAt` décroissant (instant ISO 8601 UTC). La date éditoriale `date` reste affichée sans modification. À la première proposition de publication, le Studio renseigne automatiquement `publishedAt` côté serveur ; cet instant est conservé lors des modifications et de l'archivage. Pour une publication directe via GitHub, renseigner l'instant réel de publication ou de proposition, sans inventer de date ; pour un article historique, utiliser l'heure de fusion de la PR de publication vérifiée. La CI refuse les publications sans cet attribut. La recherche textuelle conserve la pertinence en premier, puis la date de publication à pertinence égale.

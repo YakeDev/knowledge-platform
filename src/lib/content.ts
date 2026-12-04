@@ -10,6 +10,7 @@ import { toString } from "mdast-util-to-string";
 import GithubSlugger from "github-slugger";
 import { conceptById } from "./knowledge";
 import { parseResearch } from "./research";
+import { compareNewest, publicationTimestamp } from "./publication-order";
 
 export type Article = ArticleMeta & { body: string; aiAssisted?: boolean; license?: string; sources: string[] };
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -26,14 +27,16 @@ export function parseArticle(slug: string, source: string): Article | null {
   if (!Array.isArray(data.tags) || !data.tags.every((t: unknown) => typeof t === "string" && t.trim().length > 0)) throw new Error(slug + ": invalid tags");
   const concepts: unknown = data.concepts ?? [];
   if (!Array.isArray(concepts) || !concepts.every((id: unknown) => typeof id === "string" && conceptById(id))) throw new Error(slug + ": unknown concept");
+  const publishedAt = data.publishedAt === undefined ? undefined : publicationTimestamp(data.publishedAt);
+  if (data.publishedAt !== undefined && !publishedAt) throw new Error(slug + ": invalid publishedAt");
   const research = parseResearch(data.research);
   const body = content.trim();
-  return { slug, title: data.title, description: data.description, date, topic: data.topic as Topic, level: data.level as Level, tags: [...new Set<string>(data.tags)], concepts: [...new Set<string>(concepts)], ...(research ? {research} : {}), aiAssisted: typeof data.aiAssisted==="boolean"?data.aiAssisted:undefined, license: typeof data.license==="string"?data.license:undefined, sources:Array.isArray(data.sources)?data.sources.filter((v:unknown):v is string=>typeof v==="string"&&safeSource(v)):[], minutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 220)), body };
+  return { slug, title: data.title, description: data.description, date, ...(publishedAt ? { publishedAt } : {}), topic: data.topic as Topic, level: data.level as Level, tags: [...new Set<string>(data.tags)], concepts: [...new Set<string>(concepts)], ...(research ? {research} : {}), aiAssisted: typeof data.aiAssisted==="boolean"?data.aiAssisted:undefined, license: typeof data.license==="string"?data.license:undefined, sources:Array.isArray(data.sources)?data.sources.filter((v:unknown):v is string=>typeof v==="string"&&safeSource(v)):[], minutes: Math.max(1, Math.ceil(body.split(/\s+/).length / 220)), body };
 }
 function safeSource(value:string){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password;}catch{return false;}}
 function readArticles(directory:string): Article[] {
   if (!fs.existsSync(directory)) return [];
-  return fs.readdirSync(directory, { withFileTypes: true }).filter(e => e.isFile() && e.name.endsWith(".md")).map(e => parseArticle(e.name.slice(0,-3), fs.readFileSync(path.join(directory,e.name), "utf8"))).filter((a): a is Article => a !== null).sort((a,b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return fs.readdirSync(directory, { withFileTypes: true }).filter(e => e.isFile() && e.name.endsWith(".md")).map(e => parseArticle(e.name.slice(0,-3), fs.readFileSync(path.join(directory,e.name), "utf8"))).filter((a): a is Article => a !== null).sort(compareNewest);
 }
 const cachedArticles=cache(()=>readArticles(root));
 export function getArticles(directory=root):Article[]{return directory===root?cachedArticles():readArticles(directory);}

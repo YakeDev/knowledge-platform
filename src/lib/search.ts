@@ -1,5 +1,6 @@
 import type { ArticleMeta } from "./topics";
 import { topics } from "./topics";
+import { compareNewest } from "./publication-order";
 
 export type SearchableArticle = ArticleMeta & { body: string };
 export type SearchFilters = { query?: string; topic?: string; level?: string; tag?: string };
@@ -19,7 +20,7 @@ export function searchArticles<T extends SearchableArticle>(articles: T[], filte
       score += weight;
     }
     return [{article, score}];
-  }).sort((a,b) => b.score - a.score || b.article.date.localeCompare(a.article.date) || a.article.slug.localeCompare(b.article.slug)).map(r => r.article);
+  }).sort((a,b) => b.score - a.score || compareNewest(a.article,b.article)).map(r => r.article);
 }
 export function libraryHref(filters: SearchFilters) {
   const params = new URLSearchParams();

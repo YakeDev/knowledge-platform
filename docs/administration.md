@@ -14,3 +14,7 @@ Node 22+, npm. Exécuter npm install, npm run typecheck, npm test, npm run conte
 
 ## Limites
 Le Studio ne gère pas encore les médias, ressources, parcours, métadonnées de recherche structurées ni les brouillons privés. La déconnexion supprime le cookie local mais ne révoque pas immédiatement le jeton GitHub. Le CMS reste verrouillé en preview. Les tests authentifiés nécessitent le propriétaire ; ne jamais transmettre sa session à la CI.
+
+## Audience Analytics
+
+Depuis le tableau de bord Vercel du projet yakedev, ouvrir Analytics et cliquer sur Enable avant le prochain déploiement de production. Après déploiement READY, ouvrir une page publique dans un navigateur et vérifier la requête de page vue, puis le tableau de bord. L’accès depuis /studio est réservé à la session éditeur ; Vercel exige sa propre authentification. Les événements ne sont envoyés qu’en production, hors Studio et API ; les paramètres et fragments URL sont supprimés. Aucun suivi nominatif ni base de données dédiée. Hobby : 50 000 événements mensuels partagés, historique garanti un mois ; événements personnalisés non inclus. Les robots connus sont filtrés par le fournisseur, sans garantie exhaustive. Les bloqueurs de scripts peuvent réduire les mesures. La collecte n’est pas rétroactive. La désactivation s’effectue dans Vercel et par retrait du composant si nécessaire. Documentation : https://vercel.com/docs/analytics/quickstart.

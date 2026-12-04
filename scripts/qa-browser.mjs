@@ -126,6 +126,9 @@ try{
  assert.equal(await neuralCanvas.evaluate(c=>c.toDataURL()),still,"Pause should freeze the projection");
  await neural.getByRole("button",{name:"Reprendre l’animation"}).click();
  await neural.emulateMedia({reducedMotion:"reduce"});
+ // Wait for the actual React/media-query handler, not a center value left over from the previous paused frame.
+ await neural.waitForFunction(()=>{const button=document.querySelector(".hero-diagram button");return !!button && getComputedStyle(button).visibility==="hidden" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;});
+ await neural.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
  await neural.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
  const reducedFrame=await neuralCanvas.evaluate(c=>c.toDataURL());
  await neural.mouse.move(bounds.x+bounds.width*0.1,bounds.y+bounds.height*0.3);

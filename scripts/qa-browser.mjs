@@ -127,7 +127,7 @@ try{
  await neural.getByRole("button",{name:"Reprendre l’animation"}).click();
  await neural.emulateMedia({reducedMotion:"reduce"});
  // Wait for the actual React/media-query handler, not a center value left over from the previous paused frame.
- await neural.getByRole("button",{name:"Mettre l’animation en pause",includeHidden:true}).waitFor({state:"hidden"});
+ await neural.waitForFunction(()=>{const button=document.querySelector(".hero-diagram button");return !!button && getComputedStyle(button).visibility==="hidden" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;});
  await neural.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
  await neural.waitForFunction(()=>Math.abs(window.__neuralCenter-0.5)<0.005);
  const reducedFrame=await neuralCanvas.evaluate(c=>c.toDataURL());

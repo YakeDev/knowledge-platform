@@ -7,6 +7,7 @@ import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import "./motion.css";
+import "./experience.css";
 import {SiteNav} from "@/components/site-nav";
 import {MotionSystem} from "@/components/motion-system";
 import { ThemeToggle } from "@/components/theme";

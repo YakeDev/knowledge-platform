@@ -1,5 +1,7 @@
 import {readBoundedJson,PayloadTooLarge} from "@/lib/request-body";
-import {randomBytes} from "node:crypto";
+import {randomBytes,createHash} from "node:crypto";
+import {readFile} from "node:fs/promises";
+import path from "node:path";
 import {studioSession,sameOrigin} from "@/lib/studio-auth";
 import {github,GithubError,filePath,decodeFile,type GitFile} from "@/lib/studio-github";
 import {validSlug,toFields,createSource} from "@/lib/studio-document";
@@ -15,7 +17,19 @@ export async function GET(request:Request){
    return reply({slug,sha:file.sha,fields:toFields(decodeFile(file))});
   }
   const files=await github<{name:string;type:string;sha:string}[]>(s.token,"/contents/content/articles?ref=main");
-  return reply({articles:files.filter(f=>f.type==="file"&&f.name.endsWith(".md")).map(f=>({slug:f.name.slice(0,-3),sha:f.sha}))});
+  // Read metadata from the deployed snapshot only if its Git blob matches main.
+  // Never claim a status or date for a newer revision not present in this deployment.
+  const articles=await Promise.all(files.filter(f=>f.type==="file"&&f.name.endsWith(".md")&&validSlug(f.name.slice(0,-3))).map(async f=>{
+   const base={slug:f.name.slice(0,-3),sha:f.sha};
+   try{
+    const bytes=await readFile(path.join(process.cwd(),"content","articles",f.name));
+    const hash=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+    if(hash!==f.sha)return base;
+    const fields=toFields(bytes.toString("utf8"));
+    return {...base,title:fields.title,topic:fields.topic,status:fields.status,date:fields.date,tags:fields.tags};
+   }catch{return base;}
+  }));
+  return reply({articles});
  }catch{return reply({error:"Lecture GitHub impossible. Vérifie les permissions de l'application."},502);}
 }
 export async function POST(request:Request){

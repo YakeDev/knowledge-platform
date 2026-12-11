@@ -6,8 +6,7 @@ topic: cybersecurity
 level: Intermédiaire
 tags: [ARTEX, intelligence artificielle, Red Team, agents IA, Threat Intelligence]
 concepts: [networks, web-security, programming]
-status: published
-publishedAt: "2026-12-11T05:30:42.791Z"
+status: draft
 license: All-Rights-Reserved
 aiAssisted: true
 sources:

@@ -6,7 +6,9 @@ topic: cybersecurity
 level: Fondamental
 tags: [Red Team, OSINT, Pentest, Active Directory, C2]
 concepts: [networks, web-security, operating-systems, cryptography]
-status: draft
+status: published
+publishedAt: "2026-12-11T05:24:53.106Z"
+license: All-Rights-Reserved
 aiAssisted: true
 sources:
   - https://book.shodan.io/

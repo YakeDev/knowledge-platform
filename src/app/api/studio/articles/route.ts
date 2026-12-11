@@ -17,15 +17,22 @@ export async function GET(request:Request){
    return reply({slug,sha:file.sha,fields:toFields(decodeFile(file))});
   }
   const files=await github<{name:string;type:string;sha:string}[]>(s.token,"/contents/content/articles?ref=main");
-  // Read metadata from the deployed snapshot only if its Git blob matches main.
-  // Never claim a status or date for a newer revision not present in this deployment.
+  // Reuse matching local blobs; otherwise read the exact immutable revision from GitHub.
+  // This keeps the editorial catalog independent of the last public deployment.
   const articles=await Promise.all(files.filter(f=>f.type==="file"&&f.name.endsWith(".md")&&validSlug(f.name.slice(0,-3))).map(async f=>{
    const base={slug:f.name.slice(0,-3),sha:f.sha};
    try{
     const bytes=await readFile(path.join(process.cwd(),"content","articles",f.name));
     const hash=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
-    if(hash!==f.sha)return base;
-    const fields=toFields(bytes.toString("utf8"));
+    if(hash===f.sha){
+     const fields=toFields(bytes.toString("utf8"));
+     return {...base,title:fields.title,topic:fields.topic,status:fields.status,date:fields.date,tags:fields.tags};
+    }
+   }catch{/* The deployed snapshot may not contain this revision. */}
+   try{
+    const blob=await github<GitFile>(s.token,"/git/blobs/"+f.sha);
+    if(blob.sha!==f.sha)return base;
+    const fields=toFields(decodeFile(blob));
     return {...base,title:fields.title,topic:fields.topic,status:fields.status,date:fields.date,tags:fields.tags};
    }catch{return base;}
   }));

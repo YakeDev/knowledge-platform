@@ -6,8 +6,7 @@ topic: cybersecurity
 level: Intermédiaire
 tags: [ScopeSentry, systèmes distribués, ASM, Go, architecture logicielle]
 concepts: [networks, programming, web-security]
-status: published
-publishedAt: "2026-12-11T05:38:59.380Z"
+status: draft
 license: All-Rights-Reserved
 aiAssisted: true
 sources:

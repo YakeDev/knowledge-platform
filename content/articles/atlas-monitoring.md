@@ -5,7 +5,9 @@ date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
 tags: [devops, linux, infrastructure, atlas]
-status: draft
+status: published
+license: CC-BY-NC-SA-4.0
+publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
   - https://prometheus.io/docs/introduction/overview/

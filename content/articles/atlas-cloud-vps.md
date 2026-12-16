@@ -5,7 +5,9 @@ date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
 tags: [cloud, vps, linux, devops, atlas]
-status: draft
+status: published
+license: CC-BY-NC-SA-4.0
+publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
   - https://csrc.nist.gov/pubs/sp/800/145/final

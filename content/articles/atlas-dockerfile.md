@@ -5,7 +5,9 @@ date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
 tags: [docker, linux, devops, atlas]
-status: draft
+status: published
+license: CC-BY-NC-SA-4.0
+publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
   - https://docs.docker.com/build/concepts/dockerfile/
@@ -15,7 +17,7 @@ sources:
 Un Dockerfile décrit les étapes de construction. FROM sélectionne une base, COPY ajoute des fichiers, RUN exécute une instruction pendant le build, CMD fournit la commande ou les arguments par défaut au démarrage. EXPOSE documente un port mais ne le publie pas.
 
 ## Laboratoire
-Créer un dossier inédit atlas-image et y placer index.html contenant <h1>ATLAS</h1>, puis ce Dockerfile :
+Créer un dossier inédit atlas-image et y placer index.html contenant `<h1>ATLAS</h1>`, puis ce Dockerfile :
 ```dockerfile
 FROM nginx:alpine
 COPY index.html /usr/share/nginx/html/index.html

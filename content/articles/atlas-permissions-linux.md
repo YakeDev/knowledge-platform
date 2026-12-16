@@ -5,7 +5,9 @@ date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
 tags: [linux, devops, atlas]
-status: draft
+status: published
+license: CC-BY-NC-SA-4.0
+publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
   - https://man7.org/linux/man-pages/man1/chmod.1.html

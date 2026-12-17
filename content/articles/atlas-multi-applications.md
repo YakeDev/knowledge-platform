@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Héberger plusieurs applications sur un VPS"
-description: "Comprendre héberger plusieurs applications sur un vps et préparer un déploiement maîtrisé."
+description: "Isoler les applications hébergées sur un VPS et évaluer la capacité du serveur pendant les pics."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -14,6 +14,8 @@ sources:
 ---
 
 ## Objectif
+
+Séparer domaines, réseaux, données et identifiants des applications, puis mesurer la marge de ressources du VPS pendant les pics.
 
 ## Architecture cible
 Un proxy public distribue les requêtes vers des services distincts. Chaque projet possède ses variables, réseaux et données. Les bases restent privées. Cette architecture est une cible, non un déploiement attesté.

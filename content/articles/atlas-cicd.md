@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Pipelines CI/CD et déploiements reproductibles"
-description: "Comprendre pipelines ci/cd et déploiements reproductibles et préparer un déploiement maîtrisé."
+description: "Tracer une version depuis Git jusqu’au déploiement et préparer un retour arrière vérifiable."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -14,6 +14,8 @@ sources:
 ---
 
 ## Objectif
+
+Suivre une version du commit à la préproduction, puis identifier les contrôles avant la mise en ligne et les conditions d’un retour arrière.
 
 ## Cycle de livraison
 Commit → tests → build → artefact → préproduction → validation → production → observation. CI intègre et vérifie les changements ; la livraison continue maintient une version déployable ; le déploiement continu automatise sa mise en production.

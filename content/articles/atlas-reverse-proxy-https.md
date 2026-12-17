@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Reverse proxy, Traefik et HTTPS"
-description: "Comprendre reverse proxy, traefik et https et préparer un déploiement maîtrisé."
+description: "Suivre le trajet d’une requête HTTPS et localiser la cause d’une erreur de routage."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -14,6 +14,8 @@ sources:
 ---
 
 ## Objectif
+
+Suivre une requête HTTPS du navigateur jusqu’au service interne pour distinguer un problème de DNS, de certificat, de proxy ou d’application.
 
 ## Chemin d'une requête
 Navigateur → DNS → IP publique → proxy HTTPS → service interne. Le proxy termine généralement TLS et route selon le nom de domaine. Coolify peut utiliser Traefik selon sa configuration.

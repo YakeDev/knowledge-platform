@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Intégrer GitHub à Coolify"
-description: "Comprendre intégrer github à coolify et préparer un déploiement maîtrisé."
+description: "Relier GitHub à Coolify avec des droits limités et vérifier la version réellement déployée."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -10,10 +10,12 @@ license: CC-BY-NC-SA-4.0
 publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
-  - https://coolify.io/docs/
+  - https://coolify.io/docs/applications/sources/github/overview
 ---
 
 ## Objectif
+
+Choisir un accès GitHub limité au besoin, puis vérifier que Coolify construit la branche et le commit attendus.
 
 ## Autorisations
 Une GitHub App peut fournir un accès limité aux dépôts sélectionnés et des événements de déploiement. Une deploy key en lecture seule peut convenir à un dépôt unique. Ne pas utiliser un jeton personnel global par défaut.
@@ -30,6 +32,6 @@ Pourquoi limiter l'application GitHub aux dépôts nécessaires ? Pour réduire 
 
 ## Référence
 
-https://coolify.io/docs/
+https://coolify.io/docs/applications/sources/github/overview
 
 Rédaction assistée par IA. Les procédures proposées restent à tester sauf résultat explicitement attesté.

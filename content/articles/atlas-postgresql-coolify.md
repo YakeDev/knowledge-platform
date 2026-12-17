@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — PostgreSQL : données, accès et sauvegardes"
-description: "Comprendre postgresql : données, accès et sauvegardes et préparer un déploiement maîtrisé."
+description: "Configurer un accès privé à PostgreSQL et vérifier une sauvegarde par une restauration de test."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -10,10 +10,12 @@ license: CC-BY-NC-SA-4.0
 publishedAt: "2026-12-16T21:11:00Z"
 aiAssisted: true
 sources:
-  - https://www.postgresql.org/docs/current/
+  - https://www.postgresql.org/docs/current/backup.html
 ---
 
 ## Objectif
+
+Relier une application à une base PostgreSQL privée, puis vérifier une sauvegarde en la restaurant dans une base de test distincte.
 
 ## Architecture
 PostgreSQL conserve son état dans un répertoire persistant. Créer un rôle applicatif limité et une base dédiée. Le port 5432 doit normalement rester sur le réseau privé des services.
@@ -40,6 +42,6 @@ Un volume persistant protège-t-il contre une suppression SQL ? Non. Pourquoi é
 
 ## Référence
 
-https://www.postgresql.org/docs/current/
+https://www.postgresql.org/docs/current/backup.html
 
 Rédaction assistée par IA. Les procédures proposées restent à tester sauf résultat explicitement attesté.

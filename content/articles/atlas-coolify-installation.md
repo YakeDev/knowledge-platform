@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Installer et sécuriser Coolify"
-description: "Comprendre installer et sécuriser coolify et préparer un déploiement maîtrisé."
+description: "Préparer une installation de Coolify et vérifier l’accès à l’hôte sans exposer le panneau d’administration."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -14,6 +14,8 @@ sources:
 ---
 
 ## Objectif
+
+Vérifier les prérequis de Coolify, confirmer que la plateforme accède à son hôte et garder le panneau d’administration hors de l’accès public.
 
 ## Préparation
 Vérifier les prérequis de la version officielle, les ressources, les ports, les sauvegardes et l'accès de secours. L'installateur officiel exécute des opérations privilégiées : télécharger et examiner le script avant de l'exécuter sur un serveur dédié.

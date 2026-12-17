@@ -1,6 +1,6 @@
 ---
 title: "ATLAS — Déployer une application Next.js"
-description: "Comprendre déployer une application next.js et préparer un déploiement maîtrisé."
+description: "Construire et vérifier un déploiement Next.js en préproduction, du port interne à l’URL publique."
 date: "2026-12-16"
 topic: systems-networks
 level: Fondamental
@@ -14,6 +14,8 @@ sources:
 ---
 
 ## Objectif
+
+Construire une application Next.js puis vérifier, en préproduction, que le serveur écoute sur le bon port et que l’application répond par son URL.
 
 ## Construire avant de déployer
 Dans un projet npm doté d'un lockfile :

@@ -68,6 +68,14 @@ sudo airodump-ng wlan0mon
 
 Voir un SSID prouve que tu reçois des trames radio. Cela ne prouve ni que Kali est connecté, ni qu'un mot de passe a été capturé. L'outil change de canal pendant la découverte : il ne reçoit pas toutes les trames de tous les canaux en même temps. Arrête cette vue avec `Ctrl+C`.
 
+Si ton routeur émet sur **5 GHz** et n'apparaît pas, `airodump-ng` explore par défaut surtout les canaux 2,4 GHz. Essaie, avec une carte qui prend en charge le 5 GHz :
+
+```bash
+sudo airodump-ng --band abg wlan0mon
+```
+
+La prise en charge d'une bande par le routeur n'implique pas sa prise en charge par l'adaptateur Wi-Fi de Kali.
+
 ## Étape 3 — Observer seulement son point d'accès
 
 Remplace l'adresse et le canal d'exemple par **ceux de ton routeur**, relevés à l'étape précédente :

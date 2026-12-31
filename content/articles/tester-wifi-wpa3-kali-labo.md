@@ -1,11 +1,11 @@
 ---
-title: "Tester son Wi-Fi WPA3 avec Kali : du matériel à la fin du labo"
-description: "Un parcours complet pour vérifier la carte Wi-Fi, observer son réseau, capturer une reconnexion et comprendre pourquoi WPA3 ne livre pas un mot de passe à RockYou."
+title: "Peut-on retrouver son mot de passe Wi-Fi ? De WPA à WPA3, le labo complet"
+description: "Comprendre WPA, capturer et lire un échange Wi-Fi sous Kali, puis tester des dictionnaires dans un labo WPA2 pour voir où la méthode s’arrête avec WPA3."
 date: "2026-12-31"
 publishedAt: "2026-12-31T09:28:37.784Z"
 topic: cybersecurity
 level: Fondamental
-tags: [Wi-Fi, Kali Linux, WPA3, SAE, PMF]
+tags: [Wi-Fi, Kali Linux, WPA2, WPA3, dictionnaires, SAE]
 concepts: [networks, cryptography]
 status: published
 license: All-Rights-Reserved
@@ -16,12 +16,35 @@ sources:
   - https://www.aircrack-ng.org/doku.php?id=airodump-ng
   - https://www.aircrack-ng.org/doku.php?id=aireplay-ng
   - https://source.android.com/docs/core/connect/wifi-wpa3-owe
+  - https://www.aircrack-ng.org/doku.php?id=aircrack-ng
+  - https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html
+  - https://www.wireshark.org/docs/wsug_html_chunked/Ch80211Keys.html
+  - https://www.kali.org/tools/wordlists/
+  - https://www.kali.org/tools/seclists/
+  - https://github.com/danielmiessler/SecLists
+  - https://github.com/berzerk0/Probable-Wordlists
+  - https://github.com/digininja/CeWL
   - https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-14/config-guide/b_wl_17_14_cg/m_wpa3.html
 ---
 
-On peut mémoriser une suite de noms — airmon, airodump, aireplay, RockYou — et pourtant se tromper sur ce que l'on capture. C'est particulièrement vrai avec WPA3. Le bon laboratoire commence donc avant la première capture : **Kali dispose-t-il réellement d'une carte Wi-Fi ?** Il se termine lorsque l'interface est revenue à son état normal et que l'on sait expliquer ce que l'expérience a montré.
+La question est tentante : « Si je capte la reconnexion de mon téléphone au Wi-Fi, puis-je retrouver son mot de passe ? » Elle conduit vite à quatre noms — airmon-ng, airodump-ng, aireplay-ng, RockYou — et à une recette qui semble fonctionner partout. Mais il manque le cœur de l'enquête : **quelles informations la capture contient-elle, et permettent-elles de vérifier un mot de passe proposé ?**
 
-Ce parcours concerne **ton propre routeur WPA3-Personal et ton propre téléphone de test**. Il ne suppose aucun résultat obtenu à l'avance. Ne publie ni la capture, ni les adresses MAC de tes appareils, ni ton mot de passe.
+Nous allons partir de zéro, jusqu'à l'essai d'un dictionnaire et à l'interprétation du résultat. Le protocole détermine la réponse : **en WPA2-Personal**, un échange exploitable peut permettre des essais hors ligne ; **en WPA3-Personal uniquement**, SAE change cette propriété. Pour apprendre les deux cas, utilise ton propre routeur WPA3 et, si tu veux tester concrètement un dictionnaire, un **réseau WPA2 de laboratoire séparé**, avec un appareil de test qui t'appartient. Aucun résultat n'est supposé à l'avance ; aucun mot de passe personnel ne doit être publié.
+
+## Avant le labo — Que désigne WPA ?
+
+**WPA** signifie *Wi-Fi Protected Access*. Le Wi-Fi transporte des trames par radio ; WPA désigne une famille de protections qui définit comment un appareil s'authentifie auprès d'un point d'accès et comment les échanges sont chiffrés. **WEP**, son prédécesseur, appartient à une autre génération, aujourd'hui dépassée.
+
+| Génération | Idée à retenir pour un réseau personnel |
+|---|---|
+| WEP | Ancien mécanisme, insuffisant pour sécuriser un réseau actuel. |
+| WPA | Étape de transition historique, notamment associée à TKIP. |
+| WPA2-Personal | La phrase secrète partagée sert à dériver des clés ; une capture adaptée peut permettre de tester des hypothèses hors ligne. |
+| WPA3-Personal | SAE remplace l'authentification WPA2 par clé prépartagée ; la protection PMF empêche la désauthentification falsifiée classique après association. |
+
+Le mot de passe que tu tapes sur ton téléphone n'est **pas envoyé tel quel sur les ondes**. En WPA2, téléphone et routeur utilisent ce secret partagé pour calculer des clés et réaliser un échange appelé *4-way handshake*. La capture de cet échange peut servir à vérifier un mot de passe candidat : l'outil recalcule la valeur attendue, puis compare. Il ne « lit » pas le mot de passe dans les paquets.
+
+En WPA3-Personal, l'authentification passe d'abord par **SAE** (*Simultaneous Authentication of Equals*), qui établit un secret propre à la connexion. On peut observer des échanges, mais une simple capture passive ne fournit pas le même test hors ligne de candidats qu'en WPA2. **PMF** (*Protected Management Frames*) protège certaines trames de gestion après l'association, notamment contre la fausse déconnexion utilisée dans de nombreuses démonstrations WPA2. Le mode **WPA2/WPA3 mixte** peut accepter les deux méthodes : il faudra identifier celle que ton téléphone a réellement utilisée. Nous parlons ici du mode *Personal* ; WPA-Enterprise suit un autre modèle d'authentification.
 
 ## Étape 0 — Vérifier que Kali voit une interface Wi-Fi
 
@@ -102,7 +125,26 @@ Les deux adresses sont des **exemples à remplacer et à vérifier** ; la second
 
 Sur une connexion **WPA3-Personal avec protection des trames de gestion (PMF)**, un client déjà associé doit rejeter la désauthentification falsifiée classique. L'émission d'une trame par Kali ne prouve donc pas que le téléphone l'a acceptée. Si une déconnexion apparaît malgré tout, cherche sa cause et vérifie le mode réellement négocié avant de conclure.
 
-## Étape 5 — Comprendre la capture avant de parler de « craquage »
+## Étape 5 — Enregistrer, retrouver et lire la capture
+
+La commande précédente écrit un fichier de trames `wifi-lab-01.cap` et un résumé `wifi-lab-01.csv` dans le dossier où tu as lancé `airodump-ng`. Après la reconnexion, arrête la capture avec `Ctrl+C`, puis vérifie que les fichiers existent :
+
+```bash
+ls -lh wifi-lab-01.*
+capinfos wifi-lab-01.cap
+```
+
+`capinfos` indique entre autres la durée et le nombre de paquets. Un fichier qui existe ne garantit pas que l'échange recherché y figure. Ouvre `wifi-lab-01.cap` dans **Wireshark** avec « Fichier → Ouvrir » ; dans la barre de filtre d'affichage, tape `eapol`. Tu peux aussi consulter les paquets correspondants dans le terminal :
+
+```bash
+tshark -r wifi-lab-01.cap -Y eapol
+```
+
+Les trames **EAPOL** participent à l'établissement de clés lors de la connexion. Leur présence seule ne prouve pas que l'échange est complet, encore moins que le réseau est en WPA2 : WPA3 utilise aussi un échange de clés après SAE. Examine le mode de sécurité du routeur et du téléphone ; dans Wireshark, les informations d'authentification et de sécurité des trames donnent un complément d'analyse. Si tu ne vois rien, vérifie le canal, la portée et le fait que la capture ait commencé **avant** la reconnexion.
+
+Une capture WPA3 peut montrer beaucoup de choses sans fournir un moyen de tester RockYou hors ligne. C'est précisément la différence que nous allons vérifier.
+
+## Étape 6 — Comprendre ce qu’un dictionnaire peut vérifier
 
 Dans **WPA2-Personal**, la reconnexion produit un échange permettant de vérifier *hors ligne* des hypothèses de mot de passe, si une capture exploitable a été obtenue. Le mot de passe ne circule pas en clair : le programme teste chaque candidat du dictionnaire en calculant ce que ce candidat aurait dû produire. C'est la logique des démonstrations WPA2 avec RockYou.
 
@@ -118,7 +160,59 @@ Le **mode mixte WPA2/WPA3** mérite une attention particulière : un client anci
 | La trame de désauthentification est envoyée | L'émission a eu lieu ; l'acceptation par le client reste à établir. |
 | Le client négocie WPA3-SAE avec PMF | Le scénario classique « capture WPA2 + dictionnaire hors ligne » ne décrit pas cette connexion. |
 
-## Étape 6 — Terminer proprement
+## Étape 7 — Aller jusqu'au test du mot de passe, dans un labo WPA2 séparé
+
+Pour voir **tout le parcours jusqu'au résultat**, crée un réseau WPA2-Personal sur un routeur de laboratoire que tu contrôles, idéalement hors connexion à Internet, et connecte uniquement ton téléphone de test. Choisis une phrase secrète de test que tu connais. Garde ton réseau habituel en WPA3. Reprends les étapes 2 à 5 pour **ce nouveau BSSID**, en enregistrant une **nouvelle capture**. Si `wlan0mon` existe déjà, n'active pas une deuxième fois le mode moniteur. Par exemple :
+
+```bash
+sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wpa2-labo wlan0mon
+```
+
+Déconnecte et reconnecte ton téléphone ; arrête ensuite la capture. Repère les trames de reconnexion dans `wpa2-labo-01.cap` ; le contrôle positif qui suit dira si la capture est exploitable pour vérifier le secret de test. Pour une première expérience, crée avec `nano candidats-labo.txt` un petit fichier contenant **un candidat par ligne**, dont la phrase secrète que tu viens de choisir pour ce réseau de test. Tu disposes ainsi d'un contrôle positif : si la capture et la liste sont valides, l'outil doit trouver ce secret.
+
+```bash
+aircrack-ng -w candidats-labo.txt -b AA:BB:CC:DD:EE:FF wpa2-labo-01.cap
+```
+
+`-w` donne le **fichier de candidats** et `-b` sélectionne le BSSID de **ton** réseau WPA2 de labo. Remplace l'adresse d'exemple ; n'utilise pas la capture WPA3 pour ce contrôle. L'outil examine les candidats un à un **sur la capture**, sans soumettre chaque mot au routeur. Un succès établit que la phrase secrète figurait dans la liste et que la capture permettait de la vérifier. Un échec appelle d'abord un diagnostic : mauvais BSSID, échange incomplet, mode WPA3 effectivement négocié, ou mot de passe absent de la liste.
+
+### RockYou, SecLists et les autres listes
+
+Un **dictionnaire** n'est pas une clé universelle. C'est un fichier de propositions. Si le bon mot de passe n'y figure pas *exactement*, augmenter le temps de calcul ne changera pas le résultat. Le choix de la liste est donc une hypothèse sur la manière dont le mot de passe de **ton réseau de test** a été choisi.
+
+| Ressource | Ce qu'elle apporte |
+|---|---|
+| **RockYou** | Grande liste connue de mots de passe observés ; Kali peut la fournir compressée sous `/usr/share/wordlists/rockyou.txt.gz`. |
+| **[SecLists](https://github.com/danielmiessler/SecLists)** | Collection de listes de différentes tailles ; `Passwords/Common-Credentials/10k-most-common.txt` permet un essai court avant une liste immense. |
+| **[Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists)** | Listes de mots de passe ordonnées selon leur fréquence ; choisir une liste WPA adaptée à la longueur voulue. |
+| **Liste personnelle de labo** | Quelques candidats choisis pour valider une hypothèse et vérifier que la méthode fonctionne sur **ton réseau d'essai**. |
+| **[CeWL](https://github.com/digininja/CeWL)** | Générateur de mots à partir d'un site que tu contrôles ; ce n'est pas une liste de mots de passe déjà trouvés. |
+
+Pour voir les listes déjà présentes sur Kali :
+
+```bash
+ls /usr/share/wordlists
+ls /usr/share/seclists/Passwords/Common-Credentials
+```
+
+SecLists est un paquet distinct ; s'il manque et que tu as assez d'espace et une connexion, Kali le fournit avec `sudo apt install seclists`. Si RockYou est seulement compressé, crée une copie de travail locale (le fichier décompressé est volumineux) :
+
+```bash
+gzip -dc /usr/share/wordlists/rockyou.txt.gz > rockyou-labo.txt
+```
+
+Dans ton **labo WPA2 seulement**, remplace ensuite la liste courte par une autre, sans changer le principe de l'essai :
+
+```bash
+aircrack-ng -w /usr/share/seclists/Passwords/Common-Credentials/10k-most-common.txt -b AA:BB:CC:DD:EE:FF wpa2-labo-01.cap
+aircrack-ng -w rockyou-labo.txt -b AA:BB:CC:DD:EE:FF wpa2-labo-01.cap
+```
+
+Pour Probable-Wordlists, récupère une liste de taille raisonnable depuis son dépôt officiel lorsque tu as Internet, puis donne **le chemin réel de ce fichier** à `-w`. Une liste personnelle peut être plus pertinente qu'une liste géante si elle correspond à une hypothèse de labo ; ne mets jamais ton vrai mot de passe domestique dans un dépôt GitHub ou dans un chat.
+
+**Si RockYou échoue**, commence par vérifier le contrôle positif avec ta liste de test. Si ce contrôle réussit mais pas RockYou, tu as seulement démontré que **ce candidat n'a pas été trouvé dans cette liste**. Essaie une liste ciblée ou revois ton hypothèse. Si aucun contrôle ne réussit, examine d'abord la capture et le protocole. **En WPA3-Personal uniquement, changer de dictionnaire ne rend pas l'échange SAE testable hors ligne par cette méthode.**
+
+## Étape 8 — Terminer proprement
 
 Arrête d'abord la capture avec `Ctrl+C`, puis supprime l'interface de surveillance créée au début :
 
@@ -133,14 +227,15 @@ Si tu avais utilisé `airmon-ng check kill`, relance le gestionnaire réseau :
 sudo systemctl restart NetworkManager
 ```
 
-Vérifie que ton interface habituelle peut de nouveau se connecter. Les fichiers `wifi-lab-01.*` restent dans le dossier courant jusqu'à ce que tu choisisses de les conserver ou de les supprimer.
+Vérifie que ton interface habituelle peut de nouveau se connecter. Les fichiers `wifi-lab-01.*`, `wpa2-labo-01.*` et les listes de test restent dans le dossier courant. Supprime les listes contenant une phrase secrète encore utilisée ou conserve-les dans un espace privé prévu pour le labo ; ne publie pas les captures brutes.
 
-## Trois lectures pour comprendre ce que tu as fait
+## Lectures ciblées pour refaire l'expérience avec méthode
 
 - **Obligatoire — [Documentation Aircrack-ng : airmon-ng](https://www.aircrack-ng.org/doku.php?id=airmon-ng) et [airodump-ng](https://www.aircrack-ng.org/doku.php?id=airodump-ng)** : identifier le mode de la carte, le canal, les trames capturées et les fichiers produits. Relie chaque option utilisée à une observation réelle.
 - **Obligatoire — [Android Open Source Project : WPA3 et Wi-Fi Enhanced Open](https://source.android.com/docs/core/connect/wifi-wpa3-owe)** : retenir pourquoi SAE change la résistance aux essais de dictionnaire hors ligne. Reviens ensuite à ta capture et distingue ce qui est visible de ce qui est vérifiable.
-- **Facultatif — [Cisco : configuration WPA3](https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-14/config-guide/b_wl_17_14_cg/m_wpa3.html)** et [documentation Aircrack-ng : aireplay-ng](https://www.aircrack-ng.org/doku.php?id=aireplay-ng) : approfondir le mode mixte, PMF et le sens d'une trame émise.
+- **Obligatoire — [Wireshark : ouvrir une capture](https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html) et [Aircrack-ng : vérifier des candidats](https://www.aircrack-ng.org/doku.php?id=aircrack-ng)** : distinguer le fichier de trames, l'échange et le test du mot de passe dans le cas WPA2.
+- **Facultatif — [Cisco : configuration WPA3](https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-14/config-guide/b_wl_17_14_cg/m_wpa3.html) et [Aircrack-ng : aireplay-ng](https://www.aircrack-ng.org/doku.php?id=aireplay-ng)** : approfondir le mode mixte, PMF et le sens d'une trame émise.
 
-L'objectif du labo est atteint lorsque tu peux répondre, à partir de tes propres observations, à trois questions : **quelle interface Kali contrôlait-il ? quel mode ton téléphone a-t-il négocié ? qu'est-ce que la capture permet réellement de déduire du mot de passe ?**
+L'objectif du labo est atteint lorsque tu peux répondre, à partir de tes propres observations : **quelle interface Kali contrôlait-il ? quel protocole ton téléphone a-t-il négocié ? la capture permet-elle de vérifier un candidat hors ligne ? ton contrôle positif WPA2 réussit-il ?**
 
 *Note éditoriale : article pédagogique rédigé avec assistance IA à partir de documentation technique. Aucune capture ni aucun résultat expérimental personnel n'est revendiqué.*

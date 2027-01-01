@@ -79,12 +79,14 @@ sudo airmon-ng start wlan0
 iw dev
 ```
 
-`airmon-ng` peut créer une interface appelée `wlan0mon`. Lis sa sortie et confirme dans `iw dev` le nom et le type de l'interface créée ; adapte toutes les commandes qui suivent à ce nom. Si un gestionnaire réseau empêche le changement de mode, `sudo airmon-ng check` permet de repérer les processus en conflit. `sudo airmon-ng check kill` peut les arrêter, mais cela coupe aussi la gestion normale de la connexion ; il faudra la relancer à la fin.
+> **Nota bene — le message « monitor mode enabled » ne suffit pas.** Vérifie la sortie de `iw dev` juste après l'activation : `type monitor` confirme le mode actuel ; `type managed` signifie que la carte est encore ou de nouveau en mode client. `airmon-ng` peut garder le nom `wlan0` (comme dans ce labo) ou créer `wlan0mon`. Le nom, à lui seul, ne prouve rien : utilise le nom effectivement affiché par `iw dev` pour les commandes suivantes. Ici, les exemples emploient `wlan0` ; remplace-le par `wlan0mon` si c'est le nom que tu vois.
+
+Si `iw dev` indique `managed` malgré le message d'`airmon-ng`, vérifie les processus en conflit avec `sudo airmon-ng check`. `NetworkManager` ou `wpa_supplicant` peuvent reprendre la carte et rétablir le mode client. Pour un test où l'adaptateur t'appartient, `sudo airmon-ng check kill` arrête ces processus ; **la connexion Wi-Fi de Kali est alors coupée**. Relance `sudo airmon-ng start wlan0`, puis `iw dev` ; poursuis seulement si le type affiché est `monitor`. Avec un seul adaptateur, Kali ne peut généralement pas l'utiliser en même temps pour sa connexion Wi-Fi habituelle et pour cette écoute. Ne lance pas `check kill` si ta session distante dépend de ce Wi-Fi.
 
 ## Étape 2 — Voir les réseaux autour de soi
 
 ```bash
-sudo airodump-ng wlan0mon
+sudo airodump-ng wlan0
 ```
 
 `airodump-ng` écoute notamment les **trames balises** envoyées par les points d'accès. Repère uniquement ton réseau et relève son SSID, son BSSID et son canal. Le SSID est le nom du réseau ; le BSSID identifie l'interface radio du point d'accès ; le canal indique où écouter. L'affichage peut aussi donner des indications sur les méthodes de sécurité annoncées et montrer des stations associées.
@@ -94,7 +96,7 @@ Voir un SSID prouve que tu reçois des trames radio. Cela ne prouve ni que Kali 
 Si ton routeur émet sur **5 GHz** et n'apparaît pas, `airodump-ng` explore par défaut surtout les canaux 2,4 GHz. Essaie, avec une carte qui prend en charge le 5 GHz :
 
 ```bash
-sudo airodump-ng --band abg wlan0mon
+sudo airodump-ng --band abg wlan0
 ```
 
 La prise en charge d'une bande par le routeur n'implique pas sa prise en charge par l'adaptateur Wi-Fi de Kali.
@@ -104,7 +106,7 @@ La prise en charge d'une bande par le routeur n'implique pas sa prise en charge 
 Remplace l'adresse et le canal d'exemple par **ceux de ton routeur**, relevés à l'étape précédente :
 
 ```bash
-sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wifi-lab wlan0mon
+sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wifi-lab wlan0
 ```
 
 Le canal fixé évite de manquer une partie des échanges pendant que l'outil explore d'autres fréquences. `--write` crée des fichiers comme `wifi-lab-01.cap` et `wifi-lab-01.csv` dans le dossier courant. Une capture peut contenir des identifiants d'appareils : conserve-la pour ton analyse locale.
@@ -118,7 +120,7 @@ Pour observer une nouvelle authentification, désactive puis réactive le Wi-Fi 
 `aireplay-ng` peut aussi émettre des trames de désauthentification. Dans un labo où le point d'accès **et le client** t'appartiennent, une démonstration ciblée utilise leur BSSID et l'adresse de la station associée :
 
 ```bash
-sudo aireplay-ng --deauth 1 -a AA:BB:CC:DD:EE:FF -c 11:22:33:44:55:66 wlan0mon
+sudo aireplay-ng --deauth 1 -a AA:BB:CC:DD:EE:FF -c 11:22:33:44:55:66 wlan0
 ```
 
 Les deux adresses sont des **exemples à remplacer et à vérifier** ; la seconde doit être celle de ton téléphone, éventuellement privée ou aléatoire. La valeur `1` demande une salve, pas une seule trame radio. N'utilise pas une déconnexion diffusée à tous les clients.
@@ -162,10 +164,10 @@ Le **mode mixte WPA2/WPA3** mérite une attention particulière : un client anci
 
 ## Étape 7 — Aller jusqu'au test du mot de passe, dans un labo WPA2 séparé
 
-Pour voir **tout le parcours jusqu'au résultat**, crée un réseau WPA2-Personal sur un routeur de laboratoire que tu contrôles, idéalement hors connexion à Internet, et connecte uniquement ton téléphone de test. Choisis une phrase secrète de test que tu connais. Garde ton réseau habituel en WPA3. Reprends les étapes 2 à 5 pour **ce nouveau BSSID**, en enregistrant une **nouvelle capture**. Si `wlan0mon` existe déjà, n'active pas une deuxième fois le mode moniteur. Par exemple :
+Pour voir **tout le parcours jusqu'au résultat**, crée un réseau WPA2-Personal sur un routeur de laboratoire que tu contrôles, idéalement hors connexion à Internet, et connecte uniquement ton téléphone de test. Choisis une phrase secrète de test que tu connais. Garde ton réseau habituel en WPA3. Reprends les étapes 2 à 5 pour **ce nouveau BSSID**, en enregistrant une **nouvelle capture**. Si `iw dev` affiche déjà `type monitor` pour l'interface utilisée, n'active pas une deuxième fois le mode moniteur. Par exemple :
 
 ```bash
-sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wpa2-labo wlan0mon
+sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wpa2-labo wlan0
 ```
 
 Déconnecte et reconnecte ton téléphone ; arrête ensuite la capture. Repère les trames de reconnexion dans `wpa2-labo-01.cap` ; le contrôle positif qui suit dira si la capture est exploitable pour vérifier le secret de test. Pour une première expérience, crée avec `nano candidats-labo.txt` un petit fichier contenant **un candidat par ligne**, dont la phrase secrète que tu viens de choisir pour ce réseau de test. Tu disposes ainsi d'un contrôle positif : si la capture et la liste sont valides, l'outil doit trouver ce secret.
@@ -214,10 +216,10 @@ Pour Probable-Wordlists, récupère une liste de taille raisonnable depuis son d
 
 ## Étape 8 — Terminer proprement
 
-Arrête d'abord la capture avec `Ctrl+C`, puis supprime l'interface de surveillance créée au début :
+Arrête d'abord la capture avec `Ctrl+C`, puis désactive le mode moniteur sur l'interface vérifiée avec `iw dev` (ici `wlan0` ; adapte le nom si nécessaire) :
 
 ```bash
-sudo airmon-ng stop wlan0mon
+sudo airmon-ng stop wlan0
 iw dev
 ```
 
@@ -227,7 +229,7 @@ Si tu avais utilisé `airmon-ng check kill`, relance le gestionnaire réseau :
 sudo systemctl restart NetworkManager
 ```
 
-Vérifie que ton interface habituelle peut de nouveau se connecter. Les fichiers `wifi-lab-01.*`, `wpa2-labo-01.*` et les listes de test restent dans le dossier courant. Supprime les listes contenant une phrase secrète encore utilisée ou conserve-les dans un espace privé prévu pour le labo ; ne publie pas les captures brutes.
+Vérifie avec `iw dev` que l'interface habituelle affiche de nouveau `type managed` et qu'elle peut se connecter. Si la connexion ne revient pas après le redémarrage de `NetworkManager`, vérifie son état dans les paramètres Wi-Fi de Kali. Les fichiers `wifi-lab-01.*`, `wpa2-labo-01.*` et les listes de test restent dans le dossier courant. Supprime les listes contenant une phrase secrète encore utilisée ou conserve-les dans un espace privé prévu pour le labo ; ne publie pas les captures brutes.
 
 ## Lectures ciblées pour refaire l'expérience avec méthode
 

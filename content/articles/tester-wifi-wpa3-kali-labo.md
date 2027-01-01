@@ -15,6 +15,7 @@ sources:
   - https://www.aircrack-ng.org/doku.php?id=airmon-ng
   - https://www.aircrack-ng.org/doku.php?id=airodump-ng
   - https://www.aircrack-ng.org/doku.php?id=aireplay-ng
+  - https://www.aircrack-ng.org/doku.php?id=deauthentication
   - https://source.android.com/docs/core/connect/wifi-wpa3-owe
   - https://www.aircrack-ng.org/doku.php?id=aircrack-ng
   - https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html
@@ -89,7 +90,16 @@ Si `iw dev` indique `managed` malgré le message d'`airmon-ng`, vérifie les pro
 sudo airodump-ng wlan0
 ```
 
-`airodump-ng` écoute notamment les **trames balises** envoyées par les points d'accès. Repère uniquement ton réseau et relève son SSID, son BSSID et son canal. Le SSID est le nom du réseau ; le BSSID identifie l'interface radio du point d'accès ; le canal indique où écouter. L'affichage peut aussi donner des indications sur les méthodes de sécurité annoncées et montrer des stations associées.
+`airodump-ng` écoute notamment les **trames balises** envoyées par les points d'accès. Dans sa liste, repère **uniquement ton propre réseau** et note les champs suivants :
+
+| Colonne affichée | Ce que tu lis | Ce que tu dois faire |
+|---|---|---|
+| `ESSID` | Nom du réseau Wi-Fi, souvent appelé **SSID**. | Cherche le nom que tu as donné à **ton** réseau ; il sera différent de l'exemple de quelqu'un d'autre. Deux points d'accès peuvent afficher le même nom : le SSID seul ne suffit pas à les distinguer. |
+| `BSSID` | Adresse de l'interface radio du point d'accès, par exemple `AA:BB:CC:DD:EE:FF`. | Relève **celle de ton propre point d'accès** et vérifie-la dans ses paramètres si plusieurs lignes ont le même SSID. L'adresse de l'exemple n'est pas une adresse à copier. |
+| `CH` | Canal utilisé, par exemple `6`. | Recopie **le canal de la même ligne** que le BSSID choisi ; ton canal peut être différent et peut changer si le routeur le choisit automatiquement. |
+| `STATION` dans la liste inférieure | Adresse radio d'un appareil client associé ou observé. | Pour la démonstration ciblée facultative, identifie **ton propre téléphone de test** ; son adresse Wi-Fi peut être aléatoire et différente selon le réseau. |
+
+La liste peut aussi indiquer des protections annoncées (`ENC`, `CIPHER`, `AUTH`). Elle ne prouve pas à elle seule quelle méthode un téléphone a réellement négociée.
 
 Voir un SSID prouve que tu reçois des trames radio. Cela ne prouve ni que Kali est connecté, ni qu'un mot de passe a été capturé. L'outil change de canal pendant la découverte : il ne reçoit pas toutes les trames de tous les canaux en même temps. Arrête cette vue avec `Ctrl+C`.
 
@@ -103,13 +113,13 @@ La prise en charge d'une bande par le routeur n'implique pas sa prise en charge 
 
 ## Étape 3 — Observer seulement son point d'accès
 
-Remplace l'adresse et le canal d'exemple par **ceux de ton routeur**, relevés à l'étape précédente :
+Exemple de commande à adapter : remplace `AA:BB:CC:DD:EE:FF` par **le BSSID vérifié de ton point d'accès**, et `6` par **le canal de cette même ligne** dans `airodump-ng`. Le nom du réseau (SSID/ESSID) n'est pas écrit dans cette commande : le filtre utilise le BSSID. Vérifie aussi que `iw dev` indique toujours `type monitor` et adapte `wlan0` si le nom réel est différent :
 
 ```bash
 sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wifi-lab wlan0
 ```
 
-Le canal fixé évite de manquer une partie des échanges pendant que l'outil explore d'autres fréquences. `--write` crée des fichiers comme `wifi-lab-01.cap` et `wifi-lab-01.csv` dans le dossier courant. Une capture peut contenir des identifiants d'appareils : conserve-la pour ton analyse locale.
+Ici, `--bssid` limite la capture à ce point d'accès, `--channel 6` fixe le canal pour ne pas manquer une partie des échanges, `--write wifi-lab` donne un **préfixe de fichier**, et `wlan0` est l'interface en mode moniteur. Le préfixe crée des fichiers comme `wifi-lab-01.cap` et `wifi-lab-01.csv` dans le dossier courant ; ce n'est pas le SSID. Une capture peut contenir des identifiants d'appareils : conserve-la pour ton analyse locale.
 
 À ce stade, tu sais **où écouter** et **quelles trames tu as reçues**. Tu ne sais pas encore quel mode de sécurité ton téléphone a effectivement négocié. Vérifie dans les paramètres du routeur si le réseau est « WPA3 uniquement » ou « WPA2/WPA3 mixte », puis examine l'indication de sécurité du téléphone connecté. L'annonce du point d'accès et le choix réel du client sont deux choses distinctes.
 
@@ -117,13 +127,21 @@ Le canal fixé évite de manquer une partie des échanges pendant que l'outil ex
 
 Pour observer une nouvelle authentification, désactive puis réactive le Wi-Fi **sur ton propre téléphone de test**, pendant que la capture de l'étape 3 continue. Cette méthode te donne un événement dont tu connais la cause et l'heure, sans interrompre les autres appareils.
 
-`aireplay-ng` peut aussi émettre des trames de désauthentification. Dans un labo où le point d'accès **et le client** t'appartiennent, une démonstration ciblée utilise leur BSSID et l'adresse de la station associée :
+`aireplay-ng` peut aussi émettre des trames de désauthentification. Dans un labo où le point d'accès **et le client** t'appartiennent, cette démonstration facultative cible seulement ton téléphone de test. La capture de l'étape 3 doit rester ouverte sur **le canal de ton point d'accès** dans un autre terminal. Remplace les deux adresses ci-dessous par celles que tu viens de vérifier :
 
 ```bash
 sudo aireplay-ng --deauth 1 -a AA:BB:CC:DD:EE:FF -c 11:22:33:44:55:66 wlan0
 ```
 
-Les deux adresses sont des **exemples à remplacer et à vérifier** ; la seconde doit être celle de ton téléphone, éventuellement privée ou aléatoire. La valeur `1` demande une salve, pas une seule trame radio. N'utilise pas une déconnexion diffusée à tous les clients.
+| Élément de la commande | Signification |
+|---|---|
+| `sudo` | Exécute l'outil avec les privilèges nécessaires pour émettre des trames. |
+| `aireplay-ng --deauth 1` | Demande **un groupe** de désauthentification, et non une seule trame. Dans le cas ciblé décrit par [Aircrack-ng](https://www.aircrack-ng.org/doku.php?id=deauthentication), un groupe envoie **128 trames au total : 64 vers le point d'accès et 64 vers le client**. La quantité reçue peut différer. La valeur `0` demanderait un envoi continu : ne l'utilise pas ici. |
+| `-a AA:BB:CC:DD:EE:FF` | `-a` désigne le **BSSID du point d'accès** de ton labo. Cette adresse n'est qu'un exemple. |
+| `-c 11:22:33:44:55:66` | `-c` désigne **l'adresse de ton téléphone client** dans `aireplay-ng`. Son adresse peut être privée ou aléatoire. **Attention :** dans `airodump-ng`, `-c` signifie *canal* ; les options dépendent de l'outil. |
+| `wlan0` | Nom réel de l'interface en mode moniteur, à vérifier avec `iw dev`. |
+
+Le nombre de trames **émises** ne prouve pas que le téléphone s'est déconnecté. Ne supprime pas `-c` : sans client précis, la commande pourrait viser tous les appareils associés au point d'accès. Observe uniquement tes appareils de test et arrête-toi après cet essai limité.
 
 Sur une connexion **WPA3-Personal avec protection des trames de gestion (PMF)**, un client déjà associé doit rejeter la désauthentification falsifiée classique. L'émission d'une trame par Kali ne prouve donc pas que le téléphone l'a acceptée. Si une déconnexion apparaît malgré tout, cherche sa cause et vérifie le mode réellement négocié avant de conclure.
 
@@ -164,7 +182,7 @@ Le **mode mixte WPA2/WPA3** mérite une attention particulière : un client anci
 
 ## Étape 7 — Aller jusqu'au test du mot de passe, dans un labo WPA2 séparé
 
-Pour voir **tout le parcours jusqu'au résultat**, crée un réseau WPA2-Personal sur un routeur de laboratoire que tu contrôles, idéalement hors connexion à Internet, et connecte uniquement ton téléphone de test. Choisis une phrase secrète de test que tu connais. Garde ton réseau habituel en WPA3. Reprends les étapes 2 à 5 pour **ce nouveau BSSID**, en enregistrant une **nouvelle capture**. Si `iw dev` affiche déjà `type monitor` pour l'interface utilisée, n'active pas une deuxième fois le mode moniteur. Par exemple :
+Pour voir **tout le parcours jusqu'au résultat**, crée un réseau WPA2-Personal sur un routeur de laboratoire que tu contrôles, idéalement hors connexion à Internet, et connecte uniquement ton téléphone de test. Choisis une phrase secrète de test que tu connais. Garde ton réseau habituel en WPA3. Reprends les étapes 2 à 5 pour **ce nouveau BSSID**, en enregistrant une **nouvelle capture**. Si `iw dev` affiche déjà `type monitor` pour l'interface utilisée, n'active pas une deuxième fois le mode moniteur. Dans la commande suivante, remplace **encore** le BSSID d'exemple et le canal `6` par ceux du **nouveau réseau WPA2 de labo** ; ne réutilise pas ceux du réseau WPA3 habituel. Par exemple :
 
 ```bash
 sudo airodump-ng --bssid AA:BB:CC:DD:EE:FF --channel 6 --write wpa2-labo wlan0
